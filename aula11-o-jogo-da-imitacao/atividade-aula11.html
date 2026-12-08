@@ -52,11 +52,8 @@
   .novo .lin input{flex:1}
   .novo button{width:auto;margin:0;font-size:.95rem;padding:10px 16px}
   #outro button,#fim button{width:auto}
-  .alts{margin:6px 0 4px}
-  .alt{display:flex;gap:12px;align-items:flex-start;width:100%;margin:8px 0;padding:12px 14px;border:2px solid var(--linha);border-radius:10px;background:#fff;color:var(--tinta);font-weight:500;text-align:left;cursor:pointer}
-  .alt b{min-width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:var(--acento-claro);color:var(--acento)}
-  .alt.sel{border-color:var(--acento);background:var(--acento-claro)}
-  .alt.sel b{background:var(--acento);color:#fff}
+  #questoes textarea{min-height:0;height:auto;resize:none}
+  .cont{text-align:right;font-size:.8rem;color:var(--suave)}
   .just{font-weight:600;margin:14px 0 2px}
   .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80;align-items:center;justify-content:center;padding:20px}
   .modal .cx{background:#fff;border-radius:14px;max-width:460px;width:100%;padding:26px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35)}
@@ -127,7 +124,7 @@
     </div>
   </div>
 
-  <p>Depois de assistir ao filme <i>O Jogo da Imitação</i> (2014, dir. Morten Tyldum), marque a alternativa correta em cada questão e justifique sua resposta com suas palavras, em 3 a 5 linhas.</p>
+  <p>Leia o texto de apoio sobre o filme <i>O Jogo da Imitação</i> (2014, dir. Morten Tyldum) e responda a cada questão com suas palavras, em no máximo duas linhas. As respostas podem ser encontradas no texto.</p>
 
   <div id="questoes"></div>
 
@@ -154,85 +151,69 @@
 </div>
 <div id="impressao"></div>
 
+<script>
+/* Estudantes ativos da 1ª série (relações de faltas de 11/2026). */
+window.TURMAS = {
+  "101.LCH": ["ADRIANO ARDISSON RODRIGUES", "AMANDA VILELA GRUNEWALD", "ANA CLARA CARVALHO LOPES", "ANNA KAROLINA TRANSPADINI PINTO", "BEATRIZ VERNEKI GOMES", "CAROLINA GLAZAR DINIZ", "DERICK MARTINS DA SILVA", "EMILLY ESTRELOW DAROS", "GABRIEL LUCAS DOS SANTOS CAZAROTO", "GUSTAVO GOMES MILIOTTI DAS NEVES", "ISABELA OLIVEIRA PARADELA", "ISABELLA SANTOS DE AMORIM", "ISABELY BISSOLI STORCH MACHADO", "ISADORA GLAZAR DINIZ", "JOAO PEDRO LIMA MOREIRA", "KAUAN MARIM DE OLIVEIRA STORCK", "LAILA GABRIELLY BARBOSA DOS SANTOS", "MARIA CECILIA FERREIRA MATUCHAK", "MARIA ELOISA ANDRADE LOPES", "MURILO DE ALMEIDA LAGO BONATTO", "MURILO SEDEL BERGAMIM", "NAYANNE DE ALMEIDA HOFFMAM", "NICACIO FIORENTINI BREDA", "NICOLLAS DANIEL SANTANA", "OTAVIO DA CONCEICAO DOS SANTOS", "PEDRO HENRIQUE OLIVEIRA DIONIZIO", "PEDRO PAULO GOMES AMARAL", "PETERSON JUNIOR SCHROEDER MENEGUSSI", "RAONY BOZI DE OLIVEIRA", "STEFFANE DE OLIVEIRA FERREIRA", "TAYSA CHRISTO COELHO", "THAIS PAZITO JUSTO", "THAYLA DE MELO TRASPADINI"],
+  "101.MCN": ["ALICE GASPARONI DOS SANTOS", "ALICE ROMANNI LOURENCO SCALFONI", "ANALICE RAMALDES MACHADO", "ANNY VITORIA CORREA SILVA", "ARIANY MEDEIROS ENGELHARDT", "BEATRIZ SOARES DE SOUZA", "BRUNA GABRIELLY KLITZKE", "CAIO ANDRE RODRIGUES TESCHE", "CALEB FRANCA MENEGUELLI", "DAVI SANTOS DA CUNHA", "DIANDRA LANNA LOPES VIEIRA", "ESTER CAMPOS DE OLIVEIRA", "ESTHEFANY VALANDRO BARCELLOS", "GABRIEL PRETTI", "GABRIEL SANTOS TONIATO", "GABRIELA ARAUJO PINAFFO", "GUILHERME ARNALDO PACHECO", "HILARY ALVES BRUNOW", "JHENYFER GABRIELLY DOS SANTOS WANDERMUREM", "JOAO PEDRO JULIATI ALVARENGA", "KARLA VITORIA BARBOSA DE SOUSA", "KIMBELI RODRIGUES SILVA", "LIVIA FABRIS AMANCIO", "LIVIA RAMOS DE CARVALHO", "LORENZO GERA FABIANO", "LUNA MARIA PINAFFO MELLO", "MARIA EDUARDA ALVES WILL", "MARIA LUIZA MORAIS VENTURA", "MATHEUS STORCH VAGO", "MATHEUS YURI MENDONCA", "MURILO MADEIRI MOLINARIO", "PAULO ROBERTO BERGAMIN PAZULINI", "STEVAO TREVISANI BARCELLOS", "YASMIM ALVES DA SILVA"],
+  "102.LCH": ["ALANNA ZANAM MADERO", "ALEXSANDRA MOURAO MATIAS", "ANA BEATRIZ DA COSTA MENDES", "BRENDA EDUARDA GODIO ANDRADE", "BRUNO FERREIRA DOS SANTOS", "ELOA SOARES SANTOS FRANCA", "ERIK GASPAR DE SOUZA", "GUILHERME MOREIRA SILVA", "HELANO RODRIGUES DA CRUZ", "HELOISA SODRE DA SILVA", "ISABELLA DA SILVA", "ISABELY PINHEIRO DE OLIVEIRA", "IURY DA ROS AHNERT", "JORDANA MENEZES RODRIGUES", "JULIA BARBOSA DE SOUZA", "JULIA FERREIRA CARVALHO", "JULIUS DE OLIVEIRA SCHELLEMBERG", "LARISSA MENEZES DE OLIVEIRA", "LEANDRA VITORIA SANTANA SANTOS", "MARIA EDUARDA DOS SANTOS BARBOSA", "MATEUS DA SILVA CASTELAN", "MIRELA CELLERI DA ROS", "MURILO VENTURIM", "MURYLO GODI CAMPOS", "PIETRA GABRIELY KLEMZ IZIDORO", "RAPHAEL WESTPHAL BRUNN", "SUELLEM GOMES BRAVIM", "YASMIN ARNALDO BORGES"],
+  "102.MCN": ["AMANDA WOTIKOSKY MENEGATI", "ANA CAROLINA COLOMBI", "ANA LIVIA COSTA RODRIGUES", "ARTHUR FRANCISCO DO NASCIMENTO", "BRENDA RAMALDES DA SILVA", "DAVI VASCONCELOS BRAGA", "ELIAS GRACILIANO DOS SANTOS", "ELOAH DA SILVA MARIANI", "ENDRIL DE OLIVEIRA FAGUNDIS", "ERICA SOARES DOS SANTOS", "GUILHERME FERREIRA PEREIRA", "GUSTAVO FERREIRA PEREIRA", "HIAGO COSTA CARVALHO", "HUGO BARCELOS FERREIRA", "ISABELLY VITORIA DE SOUZA FIRME", "IZADORA GUMIERO DE OLIVEIRA", "JANAINA CARDOSO SANTANA", "LUAN GOMES DALLAFINA", "LUCAS CASSANI LOPES", "MARIA EDUARDA BUSSULAR MACAO", "MARIA GABRIELA DA SILVA BARBOSA", "MICHAELLE RODRIGUES COSTA", "NICOLAS DOS SANTOS BRITO", "PAOLA DA SILVA GOMES", "PAULO EDUARDO BARBOSA SANTOS", "PEDRO HENRIQUE ALVES DA SILVA", "RAFAELA BABO DOS SANTOS", "RHENZO RICARDO PEREIRA CAMILO", "STHEFANE DE ARAUJO FERREIRA", "TAINA MATIAS DE SOUSA", "THALYTA ZORDAN ZEFERINO DE OLIVEIRA", "WELLINGTON PEREIRA DOS SANTOS"],
+  "103.LCH": ["ALVARO JOSE DOS SANTOS", "CARLOS EDUARDO RAIMUNDO BATISTA", "CARLOS HENRIQUE PEREIRA DE SOUZA", "DANIEL DA SILVA", "ELLOIZA COSVOSK", "ENZO VASCONCELOS MALTA MENDES", "ERICA FERREIRA HORTA", "ERICK MARTINS DOS REIS", "GABRIEL CARDOSO DE OLIVEIRA", "GABRIEL ROMANO CANAL", "GUSTAVO LUIZ COUTINHO", "ISABELLY CASSEMIRO DE SOUZA", "KAUAN RODRIGUES CORADINI", "LAIZA DA CONCEICAO CAPELETTO", "LARISSA CARVALHO DA SILVA", "LETICIA FIORENTINI BREDA", "LIVIA SFALSIM DA SILVA", "LUANA VICENTE PEREIRA GORONCI", "LUIZ GUSTAVO CARVALHO CESARIO", "MARCOS VINICIUS DA SILVA GRONER", "MARIA CLARA VINTURINO BAETA", "MIRELA GOMES DOS SANTOS", "MIRELLY MARTINS BERGAMIM", "NICOLY GLAZAR LOVO", "PEDRO HENRIQUE CORREA FERREIRA", "PEDRO HENRIQUE SILVA FAGUNDES", "RODRIGO GRAMIELICK ROTTA", "SAMANTHA PEREIRA KARNITZ", "VICENZO CECATO GONCALVES", "YASMIM CALCI CANAL", "YASMIM LORENZONI MIRANDA", "YSLA ZANETTI SANTOS"]
+};
+</script>
 <script src="turmas.js"></script>
 <script>
-var CASO_TITULO = "";
-var CASO = "";
-var CASO_REFS = [];
+var CASO_TITULO = "Um gênio, uma máquina e muitas perguntas";
+var CASO = "O cinema costuma retratar a ciência como obra de gênios, e O Jogo da Imitação, produto da indústria cultural, inventa episódios e faz de Turing um herói isolado. No filme, em Bletchley Park, a configuração da máquina alemã Enigma muda todo dia à meia-noite, e um acerto isolado perde a validade no dia seguinte: é preciso um procedimento sistemático, que funcione em qualquer dia e possa ser conferido. Turing defende que só uma máquina venceria outra máquina, testando combinações numa velocidade impossível para uma pessoa. A equipe, que trabalha à mão, e o comandante Denniston veem isso como perda de tempo, porque a ideia rompe com o modelo de trabalho que todos aceitam, mesmo em crise por já não dar conta do problema.\n\nA ideia só avança quando Winston Churchill libera o dinheiro e põe Turing no comando. Se a pesquisa depende de quem tem poder, a ciência pode ser neutra? A máquina encurta a guerra, mas o conhecimento fica em segredo e serve à guerra: Turing e o serviço secreto decidem até quais ataques deixar acontecer para não revelar a descoberta. E quem pode fazer ciência? Joan Clarke, a única mulher da equipe de Turing, enfrenta o preconceito para participar. Na vida real, o país que ele ajudou condenou Turing, em 1952, por “grave indecência”, crime que punia a homossexualidade.";
+var CASO_REFS = ["Texto elaborado com base no filme O Jogo da Imitação (The Imitation Game). Direção: Morten Tyldum. Reino Unido/EUA, 2014.", "Alguns episódios do filme são ficcionais, como a oposição de Denniston e a carta de Turing a Churchill pedindo dinheiro: a carta real, de 1941, foi assinada por quatro criptoanalistas e pedia mais pessoal. A máquina real (a Bombe) foi obra coletiva e partiu da bomba do polonês Marian Rejewski."];
 var Q = [
  {
-  "t": "A máquina contra o método antigo",
-  "p": "No início do filme, a equipe reunida em Bletchley Park tenta decifrar as mensagens alemãs cifradas pela máquina Enigma lendo e comparando os textos interceptados, como quem resolve um enigma de palavras. Alan Turing se afasta do grupo para projetar uma máquina, por entender que nenhuma pessoa conseguiria testar todas as combinações possíveis antes de a configuração da Enigma mudar. Os colegas e o comandante Denniston tratam o projeto como perda de tempo. A resistência ao projeto de Turing pode ser explicada pelo conceito de",
-  "o": [
-   "crise de paradigma, pois o modo de trabalho aceito pela equipe deixa de dar conta do problema, e uma nova forma de investigar, baseada na máquina, passa a disputar espaço com a antiga.",
-   "neutralidade científica, pois a máquina de Turing seria imparcial e eliminaria as opiniões e os interesses dos membros da equipe.",
-   "verificação, pois a equipe rejeita a máquina depois de testá-la e comprovar que ela não é capaz de decifrar as mensagens."
-  ]
+  "t": "A máquina contra o trabalho à mão",
+  "p": "Por que a equipe e o comandante Denniston consideravam a ideia de Turing uma perda de tempo?"
  },
  {
-  "t": "Quem paga a pesquisa",
-  "p": "Para construir sua máquina, Turing pede 100 mil libras ao comandante Denniston, que nega o pedido. Turing, então, escreve diretamente ao primeiro-ministro Winston Churchill. A resposta chega favorável: o dinheiro é liberado e Turing passa a chefiar a equipe. Logo em seguida, ele dispensa dois colegas que considera pouco úteis ao projeto. Esse episódio do filme ilustra o conceito de",
-  "o": [
-   "neutralidade científica, pois a pesquisa avança apenas pela qualidade da ideia, sem interferência de interesses políticos.",
-   "ciência como produção social, pois o projeto só avança quando recebe recursos e apoio de quem detém o poder, que também decide quem conduz a pesquisa.",
-   "método, pois Turing segue um procedimento rigoroso de testes e verificação ao escrever a carta ao primeiro-ministro."
-  ]
+  "t": "Quem pode fazer ciência?",
+  "p": "Que fatos do texto mostram que nem todos eram aceitos ou respeitados ao fazer ciência?"
  },
  {
   "t": "Só uma máquina vence outra máquina",
-  "p": "Ao ser entrevistado pelo comandante Denniston, Turing admite que não sabe falar alemão, mas afirma ser muito bom em resolver problemas. Já trabalhando em Bletchley Park, ele defende que só outra máquina seria capaz de vencer a Enigma e passa a se dedicar a construí-la, em vez de traduzir e comparar mensagens como o restante da equipe. A atitude de Turing ilustra o conceito de",
-  "o": [
-   "neutralidade científica, pois uma máquina eliminaria os interesses humanos envolvidos na guerra.",
-   "verificação, pois a afirmação de Turing já comprova, sem nenhum teste, que a máquina vai funcionar.",
-   "ciência e técnica, pois o conhecimento matemático é usado para criar um artefato técnico capaz de resolver um problema que o trabalho manual da equipe não consegue resolver."
-  ]
+  "p": "Por que Turing defendia que só uma máquina seria capaz de vencer a Enigma?"
  },
  {
-  "t": "Um código que muda todo dia",
-  "p": "Logo nas primeiras cenas em Bletchley Park, a equipe descobre que a configuração da Enigma é trocada todos os dias, à meia-noite. Cada manhã, as primeiras mensagens são interceptadas e os decifradores têm apenas algumas horas para tentar quebrar o código daquele dia. Se não conseguirem, todo o trabalho recomeça do zero no dia seguinte. Essa situação evidencia a importância do",
-  "o": [
-   "paradigma, pois a equipe deve manter a forma de trabalho tradicional, já aceita por todos, mesmo quando ela não produz resultados.",
-   "método, pois a equipe precisa de um procedimento sistemático, que funcione para qualquer dia e possa ser verificado, e não de acertos isolados que perdem a validade à meia-noite.",
-   "artesanato, pois cada mensagem deve ser decifrada à mão, de forma única, sem nenhum procedimento que possa ser repetido."
-  ]
+  "t": "Um método que valha todo dia",
+  "p": "Por que um acerto isolado não resolvia o problema da equipe, e o que era preciso no lugar dele?"
  },
  {
-  "t": "Ciência, guerra e segredo",
-  "p": "Nas cenas que se passam depois da guerra, o detetive Nock investiga Turing e não encontra nenhuma informação sobre o que ele fez durante o conflito, como se seu trabalho não tivesse existido. Nas cenas de Bletchley Park, o filme mostra que a pesquisa da equipe é secreta, comandada por militares e voltada aos interesses de guerra do governo britânico. Essas cenas colocam em questão a ideia de",
-  "o": [
-   "neutralidade científica, pois mostram que o conhecimento produzido em Bletchley Park estava a serviço de objetivos de guerra, e até o reconhecimento dos cientistas dependia de decisões do Estado.",
-   "crise de paradigma, pois o segredo mostra que a matemática da época foi abandonada e substituída por outra ciência.",
-   "lógica formal, pois o sigilo prova que o raciocínio da equipe não seguia regras válidas de argumentação."
-  ]
+  "t": "Ciência, poder e segredo",
+  "p": "No filme, que fatos mostram que a ciência produzida em Bletchley Park não era neutra?"
  }
 ];
 
 function escH(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-var LETRAS = 'ABC';
+var MAX = 160;
 var box = document.getElementById('questoes');
+if (CASO) {
+  var cs = document.createElement('div'); cs.className = 'caso';
+  cs.innerHTML = '<h2>Texto de apoio: ' + escH(CASO_TITULO) + '</h2>' + CASO.split('\n\n').map(function (p) { return '<p>' + escH(p) + '</p>'; }).join('') +
+    CASO_REFS.map(function (r) { return '<p class="ref">' + escH(r) + '</p>'; }).join('');
+  box.appendChild(cs);
+}
 Q.forEach(function (q, i) {
   var d = document.createElement('div'); d.className = 'sp';
   d.innerHTML = '<h3>Questão ' + (i + 1) + ': ' + escH(q.t) + '</h3>' +
     (q.cit ? '<p class="cit">' + escH(q.cit) + '</p><p class="ref">' + escH(q.ref) + '</p>' : '') +
-    '<p class="perg">' + escH(q.p) + '</p><div class="alts" id="alts' + i + '">' +
-    q.o.map(function (o, j) { return '<button type="button" class="alt" data-q="' + i + '" data-l="' + LETRAS[j] + '"><b>' + LETRAS[j] + '</b><span>' + escH(o) + '</span></button>'; }).join('') +
-    '</div><p class="just">Justifique sua resposta:</p><textarea id="r' + i + '" placeholder="Escreva sua justificativa aqui" spellcheck="true"></textarea><div class="aviso-colar" id="av' + i + '">Escreva digitando no teclado, com suas palavras. Colar ou ditar texto pelo microfone não é permitido nesta atividade.</div>';
+    '<p class="perg">' + escH(q.p) + '</p><textarea id="r' + i + '" rows="2" maxlength="' + MAX + '" placeholder="Escreva sua resposta (no máximo duas linhas)" spellcheck="true"></textarea><div class="cont" id="c' + i + '"></div><div class="aviso-colar" id="av' + i + '">Escreva digitando no teclado, com suas palavras. Colar ou ditar texto pelo microfone não é permitido nesta atividade.</div>';
   box.appendChild(d);
 });
-function marcarAlt(i, l) {
-  Array.prototype.forEach.call(document.querySelectorAll('#alts' + i + ' .alt'), function (b) { b.classList.toggle('sel', b.getAttribute('data-l') === l); });
-}
-function altDe(i) { var b = document.querySelector('#alts' + i + ' .alt.sel'); return b ? b.getAttribute('data-l') : ''; }
-Q.forEach(function (_, i) {
-  try { var v = localStorage.getItem('a11_a' + i); if (v) marcarAlt(i, v); } catch (e) {}
-});
-box.addEventListener('click', function (ev) {
-  var b = ev.target.closest('.alt'); if (!b || b.disabled) return;
-  var i = +b.getAttribute('data-q'), l = b.getAttribute('data-l');
-  marcarAlt(i, l); try { localStorage.setItem('a11_a' + i, l); } catch (e) {}
-});
+function contar(i) { var el = document.getElementById('r' + i); document.getElementById('c' + i).textContent = el.value.length + ' de ' + MAX + ' caracteres'; }
+box.addEventListener('input', function (ev) { var m = /^r(\d+)$/.exec(ev.target.id || ''); if (m) contar(+m[1]); });
 
 // ---------- como a resposta foi escrita (fica no aparelho até o envio; vai junto com cada resposta)
+// rascunhos da versão de múltipla escolha não passam para esta versão
+try { if (localStorage.getItem('a11_v') !== '2') {
+  for (var k0 = 0; k0 < 5; k0++) { localStorage.removeItem('a11_r' + k0); localStorage.removeItem('a11_a' + k0); }
+  ['a11_enviado', 'a11_met'].forEach(function (x) { localStorage.removeItem(x); });
+  localStorage.setItem('a11_v', '2'); } } catch (e) {}
 var M = { saidas: 0, foraMs: 0, maiorMs: 0, q: {} };
 try { var m0 = JSON.parse(localStorage.getItem('a11_met') || 'null'); if (m0 && m0.q) M = m0; } catch (e) {}
 function metQ(i) { return M.q[i] || (M.q[i] = { dig: 0, blocos: 0, blocoChars: 0, bloq: 0, ativoMs: 0, ult: 0 }); }
@@ -330,7 +311,7 @@ function medidas(i) {
 
 // lista de nomes da turma escolhida
 var TURMAS = window.TURMAS || {};
-(function () { var sel = document.getElementById('turma'); Object.keys(TURMAS).sort().concat(['Outra']).forEach(function (t) { var o = document.createElement('option'); o.textContent = t; sel.appendChild(o); }); })();
+(function () { var sel = document.getElementById('turma'); Object.keys(TURMAS).sort().forEach(function (t) { var o = document.createElement('option'); o.textContent = t; sel.appendChild(o); }); })();
 var elTurma = document.getElementById('turma'), elNome = document.getElementById('nome'), elLista = document.getElementById('lista'),
     elNovo = document.getElementById('novo'), elNovoNome = document.getElementById('novoNome');
 function semAcento(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
@@ -360,8 +341,8 @@ function abrirLista() {
   elLista.style.display = 'block';
 }
 function lget(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
-function temRespostas() { return Q.some(function (_, i) { return document.getElementById('r' + i).value.trim().length > 0 || altDe(i); }); }
-function limparRespostas() { Q.forEach(function (_, i) { document.getElementById('r' + i).value = ''; marcarAlt(i, ''); try { localStorage.removeItem('a11_r' + i); localStorage.removeItem('a11_a' + i); } catch (e) {} }); zerarM(); }
+function temRespostas() { return Q.some(function (_, i) { return document.getElementById('r' + i).value.trim().length > 0; }); }
+function limparRespostas() { Q.forEach(function (_, i) { document.getElementById('r' + i).value = ''; contar(i); try { localStorage.removeItem('a11_r' + i); localStorage.removeItem('a11_a' + i); } catch (e) {} }); zerarM(); }
 function donoAtual() { return lget('a11_dono'); }
 function escolher(n) {
   var dono = donoAtual();
@@ -429,14 +410,14 @@ document.getElementById('enviar').onclick = function () {
   if (nome.length < 3 || !turma) { st.textContent = 'Escolha sua turma e seu nome.'; return; }
   if (!naLista(nome, turma)) { st.textContent = 'Escolha seu nome na lista da turma ou toque no + para adicioná-lo.'; abrirLista(); return; }
   var vazias = [];
-  Q.forEach(function (_, i) { if (!altDe(i) || document.getElementById('r' + i).value.trim().length < 10) vazias.push(i + 1); });
-  if (vazias.length && !confirmar('As questões ' + vazias.join(', ') + ' estão sem alternativa marcada ou sem justificativa. Enviar assim mesmo?')) return;
+  Q.forEach(function (_, i) { if (document.getElementById('r' + i).value.trim().length < 10) vazias.push(i + 1); });
+  if (vazias.length && !confirmar((vazias.length > 1 ? 'As questões ' + vazias.join(', ') + ' estão' : 'A questão ' + vazias[0] + ' está') + ' sem resposta. Enviar assim mesmo?')) return;
   if (!window.ServidorQuiz) { st.textContent = 'Abra a atividade pelo link do professor para conseguir enviar.'; return; }
   var adicionado = !(TURMAS[turma] || []).some(function (n) { return semAcento(n) === semAcento(nome); });
   ServidorQuiz.identificar({ nome: nome, turma: turma, adicionado: adicionado });
   Q.forEach(function (q, i) {
-    var a = altDe(i), ai = a ? LETRAS.indexOf(a) : -1, just = document.getElementById('r' + i).value.trim();
-    ServidorQuiz.enviar('resposta', { nome: nome, turma: turma, questao: i + 1, titulo: q.t, caso: '', casoTitulo: '', cit: q.cit || '', ref: q.ref || '', pergunta: q.p + '\n' + q.o.map(function (o, j) { return LETRAS[j] + ') ' + o; }).join('\n'), alternativa: a, texto: (a ? 'Alternativa ' + a + ') ' + q.o[ai] : 'Alternativa: não marcada') + '\n\nJustificativa: ' + (just || '(em branco)'), met: medidas(i) });
+    var resp = document.getElementById('r' + i).value.trim();
+    ServidorQuiz.enviar('resposta', { nome: nome, turma: turma, questao: i + 1, titulo: q.t, caso: CASO, casoTitulo: CASO_TITULO, cit: q.cit || '', ref: q.ref || '', pergunta: q.p, texto: resp, met: medidas(i) });
   });
   ServidorQuiz.enviar('conclusao', { nome: nome, turma: turma, saidas: M.saidas, foraMs: M.foraMs, maiorMs: M.maiorMs }, true);
   try { localStorage.setItem('a11_dono', nome); } catch (e) {}
@@ -448,33 +429,31 @@ document.getElementById('enviar').onclick = function () {
 };
 
 function travar() {
-  Array.prototype.forEach.call(document.querySelectorAll('.alt, #questoes textarea, #enviar, #turma, #nome, #mais'), function (el) { el.disabled = true; });
+  Array.prototype.forEach.call(document.querySelectorAll('#questoes textarea, #enviar, #turma, #nome, #mais'), function (el) { el.disabled = true; });
   document.getElementById('enviar').style.display = 'none';
   document.getElementById('fim').style.display = 'block';
 }
 // ---------- atividade corrigida (o gabarito só é aberto depois do envio)
-var GAB_X = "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";
+var GAB_X = "OkoTSE0XSk03AF8VFEhJDEkdBQYIDkFDXkAfRAtPBABARA4NBAINEQ0MQQsEEUVfDk8LAw8ADQUCSAAZBlQRDBNPFV5VQhwBSgsCDEQCE0wbTarUQQ6izA4dEUAKXgcARwpeFwQNBAINEQ0MQQoSRVBDC0JKCgpPThYIXgxDS1hBQQpNWxETXQ5fCwsOCEAFQUhJDhsdEgZBCwQRQUwdTA4GAAJMRhwBSRZLEUNZQU0rXlBDT24GDhUESEQEQw8fDBoVDBRPEUNUTgBDCQoOG0JEEUIbTRoRE0MMGg1ZVF9DDQ9PMxpfDQ9KSQsGHUEADgEFVF9MC0JKCgpPHF1UH0kdBgZBAAAaElARSQ4NAgAKAF4XBFUcDAUdBQIFCk8THQ1NRkhVR01ODaKHBw4AFUEADgIOEUFfAEkfrMCsjgtBXgYOABUNQ0kMDl9VRKyKqdoCHA0ABA0YGAwZQRMEHBBEWF4OBEgSS09WRgQPU01LJA4REBoEEULu3A0fAgZPQKfAXBwEBxVBBhkODFhfTB1EC08GHA0HDkALBAcVosSi2gRCEUMaQAtPEQpBCwJEDQwNEUEKDB8OQkLuwlsPA0cfTBYADRwACFQRBhIcDlAfD0MNSARFVQ1GAkSqxwcXCAJBCkFF8oQMQwMMBk1QSEFWSwhLTkFBIE8CXl9LBkofHQasiqfCQkkJCFQkDQgIDFARQBpJCxkGT1kLBUJJCQAVWkMEHQARQV8KTgMcCE9YCUFdGwIKEQUKDAoPRV4NHEQZGwIC7sUVRAoCRVQQFgRPB0RfTgZCBA4UHEhEEkgEHRsRQQZBHxRVVF4cSEocAh0NBw5DDwgbHQUMT01NERNGTRdKTQqshBAOSQZPFFhBGEMKQwsRDy4NGgoUHlgNEkxJHqrHQQIXDg/ylkIaDQkACk9CRAVEBwUMHRMMQQsEEXJFGl8JBw4DQUhBSEkCSRcODQkKAlhcSAFZBU8BBk4LFA0MAEkHBAQTCgVeHQ0ODRkKFRlEp8ZCSQkGB0EMAwUERVhbAF5KCwJPShEEXxsMR1ZNQ0MEQwsRDwFIHxsVDkENBUwNCEkXCAYPG6KcV0QMTEgSOg==";
 function gabarito() {
   var k = 'a11-o-jogo-da-imitacao', b = atob(GAB_X), u = new Uint8Array(b.length);
   for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i) ^ k.charCodeAt(i % k.length);
   return JSON.parse(new TextDecoder().decode(u));
 }
 function montarCorrigida(nome, turma) {
-  var G = gabarito(), acertos = 0, data = new Date().toLocaleDateString('pt-BR');
+  var G = gabarito(), data = new Date().toLocaleDateString('pt-BR');
   var qs = Q.map(function (q, i) {
-    var a = altDe(i), c = G[i].c, ok = a === c; if (ok) acertos++;
     var just = document.getElementById('r' + i).value.trim();
     return '<div class="pq"><h3>Questão ' + (i + 1) + ': ' + escH(q.t) + '</h3>' +
       (q.cit ? '<p><i>' + escH(q.cit) + '</i></p><p style="text-align:right;font-size:8.5pt">' + escH(q.ref) + '</p>' : '') +
-      '<p>' + escH(q.p) + '</p>' + q.o.map(function (o, j) { return '<p style="margin-left:10px">' + LETRAS[j] + ') ' + escH(o) + '</p>'; }).join('') +
-      '<p><b>Sua resposta:</b> ' + (a ? a : 'não marcada') + ' <span class="' + (ok ? 'ok">(correta)' : 'er">(incorreta)') + '</span> · <b>Gabarito:</b> ' + c + '</p>' +
-      '<p><b>Sua justificativa:</b> ' + (just ? escH(just) : '(em branco)') + '</p>' +
-      '<p class="esp"><b>Resposta esperada:</b> ' + escH(G[i].e) + '</p></div>';
+      '<p><b>' + escH(q.p) + '</b></p>' +
+      '<p><b>Sua resposta:</b> ' + (just ? escH(just) : '(em branco)') + '</p>' +
+      '<p class="esp"><b>Resposta esperada:</b> ' + escH(G[i].e) + '</p><p><i>Conceito relacionado: ' + escH(G[i].k) + '</i></p></div>';
   }).join('');
   document.getElementById('impressao').innerHTML =
-    '<div class="pc">Governo do Estado do Espírito Santo · Secretaria de Estado da Educação<br>CEEFMTI Governador Gerson Camata · Atividade - Filosofia · Prof. Marcos R Cesana</div>' +
+    document.querySelector('.cab').outerHTML +
     '<h2 style="text-align:center;margin:4px 0">Atividade corrigida · O Jogo da Imitação</h2>' +
-    '<p style="text-align:center;margin:0 0 8px">Estudante: <b>' + escH(nome) + '</b> · Turma: <b>' + escH(turma) + '</b> · ' + data + ' · Acertos: <b>' + acertos + ' de ' + Q.length + '</b></p>' + qs;
+    '<p style="text-align:center;margin:0 0 8px">Estudante: <b>' + escH(nome) + '</b> · Turma: <b>' + escH(turma) + '</b> · ' + data + '</p>' + '<div class="pq"><h3>Texto de apoio: ' + escH(CASO_TITULO) + '</h3>' + CASO.split('\n\n').map(function (p) { return '<p>' + escH(p) + '</p>'; }).join('') + '</div>' + qs;
 }
 document.getElementById('baixarCorr').onclick = function () {
   var nome = document.getElementById('nome').value.trim(), turma = document.getElementById('turma').value;
@@ -485,6 +464,7 @@ document.getElementById('baixarCorr').onclick = function () {
 };
 document.getElementById('denovoCorr').onclick = function () { document.getElementById('baixarCorr').onclick(); };
 document.getElementById('fecharCorr').onclick = function () { document.getElementById('popCorr').style.display = 'none'; };
+Q.forEach(function (_, i) { contar(i); });
 if (lget('a11_enviado') && lget('a11_enviado') === donoAtual()) travar();
 
 </script>
