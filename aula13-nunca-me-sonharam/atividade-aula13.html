@@ -129,7 +129,7 @@
     </div>
   </div>
 
-  <p>Depois de assistir ao documentário <i>Nunca Me Sonharam</i> (2017, dir. Cacau Rhoden), leia o texto de apoio e responda às questões com suas palavras, de forma objetiva, em até duas linhas.</p>
+  <p>Depois de assistir ao documentário <i>Nunca Me Sonharam</i> (2017, dir. Cacau Rhoden), leia o texto de apoio e responda às questões com suas palavras.</p>
 
   <div class="caso" id="caso"></div>
 
@@ -219,7 +219,7 @@ Q.forEach(function (q, i) {
   var d = document.createElement('div'); d.className = 'sp';
   d.innerHTML = '<h3>Questão ' + (i + 1) + ': ' + escH(q.t) + '</h3>' +
     (q.cit ? '<p class="cit">' + escH(q.cit) + '</p><p class="ref">' + escH(q.ref) + '</p>' : '') +
-    '<p class="perg">' + escH(q.p) + '</p><textarea id="r' + i + '" maxlength="240" placeholder="Responda em até duas linhas" spellcheck="true"></textarea><div class="aviso-colar" id="av' + i + '">Escreva digitando no teclado, com suas palavras. Colar ou ditar texto pelo microfone não é permitido nesta atividade.</div>';
+    '<p class="perg">' + escH(q.p) + '</p><textarea id="r' + i + '" placeholder="Escreva sua resposta aqui" spellcheck="true"></textarea><div class="aviso-colar" id="av' + i + '">Escreva digitando no teclado, com suas palavras. Colar ou ditar texto pelo microfone não é permitido nesta atividade.</div>';
   box.appendChild(d);
 });
 
