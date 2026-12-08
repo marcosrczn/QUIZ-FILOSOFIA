@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel do professor · 2ª e 3ª séries · Aula 13</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f1f1f1;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:15px}
+  header{position:sticky;top:0;z-index:5;background:#111;color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  header h1{font-size:17px;margin:0;flex:1 1 auto}
+  #con{font-size:13px;padding:4px 10px;border-radius:999px;background:#555}
+  #con.ok{background:#1f7a3a}#con.mal{background:#a52a2a}
+  main{max-width:1100px;margin:0 auto;padding:14px}
+  .box{background:#fff;border:1px solid #bbb;border-radius:6px;padding:12px 14px;margin:0 0 12px}
+  .box h2{font-size:15px;margin:0 0 8px}
+  .lin{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  button,select,input,textarea{font:inherit}
+  button{background:#111;color:#fff;border:0;border-radius:5px;padding:8px 14px;cursor:pointer}
+  button.s{background:#fff;color:#111;border:1px solid #111}
+  button.p{padding:5px 10px;font-size:13px}
+  select,input[type=text]{padding:7px 8px;border:1px solid #777;border-radius:5px;background:#fff}
+  textarea{width:100%;min-height:60px;padding:7px;border:1px solid #777;border-radius:5px}
+  table{width:100%;border-collapse:collapse;background:#fff}
+  th,td{border-bottom:1px solid #ddd;padding:7px 8px;text-align:left;vertical-align:middle}
+  th{background:#e6e6e6;font-size:13px}
+  .on{display:inline-block;width:9px;height:9px;border-radius:50%;background:#bbb;margin-right:6px}
+  .on.v{background:#1f9d4a}
+  .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#e6e6e6}
+  .tag.env{background:#d4f0dc}.tag.esc{background:#fff2c6}.tag.al{background:#f9d6d6}
+  .peq{font-size:13px;color:#444}
+  #faltam{columns:3 220px;font-size:13px;margin:6px 0 0;padding-left:18px}
+  #ver{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;overflow:auto;padding:20px}
+  #ver .papel{background:#fff;max-width:820px;margin:0 auto;padding:22px 26px;border-radius:6px}
+  #ver .fechar{position:sticky;top:0;text-align:right;max-width:820px;margin:0 auto 8px}
+  #impressao{display:none}
+  .acesso{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .acesso canvas{width:150px;height:auto;border:1px solid #ddd;border-radius:4px;background:#fff;cursor:zoom-in}
+  .acesso .info{flex:1;min-width:260px}
+  .acesso .url{font-family:Consolas,monospace;font-size:14px;background:#f4f4f4;border:1px solid #ccc;border-radius:4px;padding:7px 9px;word-break:break-all;margin:6px 0 10px}
+  #grande{display:none;position:fixed;inset:0;background:#fff;z-index:30;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:zoom-out}
+  #grande canvas{height:min(72vh,72vw);width:auto;image-rendering:pixelated}
+  #grande .t{font-size:clamp(18px,3vw,34px);font-weight:bold;text-align:center}
+  #grande .u{font-family:Consolas,monospace;font-size:clamp(14px,2vw,24px);text-align:center;word-break:break-all;padding:0 20px}
+  /* documento do estudante (tela e PDF) */
+  .folha{font-family:Georgia,"Times New Roman",serif;font-size:12pt;line-height:1.45;color:#000}
+  .folha .cab{border:1.5px solid #000;padding:6px 10px;text-align:center;font-family:Arial,sans-serif;font-size:10pt}
+  .folha .cab b{display:block;font-size:11pt}
+  .folha h3{font-size:14pt;margin:10px 0 4px}
+  .folha .id{font-family:Arial,sans-serif;font-size:10.5pt;border-bottom:1px solid #000;padding:4px 0 6px;margin-bottom:6px}
+  .folha .q{margin:10px 0;break-inside:avoid-page}
+  .folha .q h4{font-family:Arial,sans-serif;font-size:11pt;margin:0 0 3px}
+  .folha .q p{margin:3px 0}
+  .folha .perg{font-weight:bold}
+  .folha .caso{border:1px solid #000;padding:6px 10px;margin:8px 0;break-inside:avoid-page}
+  .folha .caso h4{font-family:Arial,sans-serif;font-size:11pt;margin:0 0 4px}
+  .folha .caso p{margin:0 0 5px;text-align:justify}
+  .folha .cit{font-style:italic;margin:4px 0 0 1.2cm}
+  .folha .ref{text-align:right;font-family:Arial,sans-serif;font-size:9pt;margin:0 0 4px}
+  .folha .resp{border:1px solid #000;padding:6px 8px;margin-top:4px;white-space:pre-wrap;word-wrap:break-word;min-height:2.2em}
+  .folha .vazio{color:#555;font-style:italic}
+  .folha .obs{font-family:Arial,sans-serif;font-size:9.5pt;color:#555}
+  .folha .ind{font-family:Arial,sans-serif;font-size:9pt;color:#444;margin-top:3px}
+  .folha .ind.forte{color:#a52a2a;font-weight:bold}
+  @page{size:A4;margin:1cm}
+  @media print{
+    body{background:#fff}
+    header,main,#ver{display:none!important}
+    #impressao{display:block}
+    .folha{break-after:page}
+    .folha:last-child{break-after:auto}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Painel do professor · Filosofia 2ª e 3ª séries · Aula 13 · Nunca Me Sonharam</h1>
+  <span id="con">Conectando...</span>
+</header>
+
+<main>
+  <div class="box">
+    <h2>Link para os estudantes</h2>
+    <div class="acesso">
+      <canvas id="qr" title="Clique para ampliar na tela"></canvas>
+      <div class="info">
+        <div class="url" id="url"></div>
+        <div class="lin">
+          <button id="copQr">Copiar QR code</button>
+          <button class="s" id="copUrl">Copiar link</button>
+          <button class="s" id="baixQr">Baixar imagem</button>
+          <button class="s" id="ampliar">Mostrar na tela</button>
+        </div>
+        <p class="peq" id="stQr" style="margin:8px 0 0"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="lin">
+      <label for="fTurma"><b>Turma</b></label>
+      <select id="fTurma"></select>
+      <input type="text" id="fBusca" placeholder="Buscar nome">
+      <span style="flex:1"></span>
+      <button id="pdfTurma">Baixar PDF da turma</button>
+      <button class="s" id="pdfTodos">PDF de todos</button>
+    </div>
+    <p class="peq" id="resumo" style="margin:8px 0 0"></p>
+  </div>
+
+  <table>
+    <thead><tr><th>Estudante</th><th>Turma</th><th>Respondidas</th><th>Situação</th><th>Alertas</th><th></th></tr></thead>
+    <tbody id="lista"><tr><td colspan="6" class="peq">Nenhuma resposta ainda. Assim que um estudante abrir a atividade, ele aparece aqui.</td></tr></tbody>
+  </table>
+
+  <div class="box" id="boxFaltam" style="margin-top:12px;display:none">
+    <h2 id="tFaltam">Ainda não enviaram</h2>
+    <ul id="faltam"></ul>
+  </div>
+
+  <div class="box">
+    <h2>Mensagem para os estudantes</h2>
+    <div class="lin"><input type="text" id="msg" style="flex:1;min-width:240px" placeholder="Ex.: Faltam 5 minutos. Revisem e enviem."><button id="envMsg">Enviar a todos</button></div>
+  </div>
+
+  <div class="box" id="boxChaves"></div>
+
+  <div class="box">
+    <h2>Guardar e recuperar</h2>
+    <p class="peq" style="margin-top:0">As respostas ficam guardadas neste navegador. Baixe uma cópia ao final da aula.</p>
+    <div class="lin">
+      <button class="s" id="bkp">Baixar cópia (.json)</button>
+      <button class="s" id="imp">Abrir cópia</button>
+      <input type="file" id="impArq" accept=".json,application/json" hidden>
+      <button class="s" id="limpar">Apagar respostas deste painel</button>
+    </div>
+  </div>
+</main>
+
+<div id="ver"><div class="fechar"><button id="pdfUm">Baixar PDF</button> <button class="s" id="fechar">Fechar</button></div><div class="papel" id="papel"></div></div>
+<div id="impressao"></div>
+<div id="grande" title="Clique para fechar"><div class="t">Filosofia · 2ª e 3ª séries · Aula 13 · Nunca Me Sonharam</div><canvas id="qrG"></canvas><div class="u" id="urlG"></div></div>
+
+<script src="sq-mural.js"></script>
+<script>
+/* Relação das turmas da 2ª e da 3ª série (Filosofia, 2026). Os nomes ficam codificados e embaralhados
+   neste arquivo; a página só os monta na hora de mostrar a lista. */
+(function () {
+var S = "gc26-23s-a12", D = {"201.LCH":["pFUOz9tvHkvos0IVvB9zzCg5IcLmJE1SGw==","pFUOxsp1DCTr0lIevAlmqSxQIMqUJjb8sm4ljEE=","pFUMy6NlEyr3syEWsxp9rzVQIM6UJC32qG5vC54fpg==","o1UM3sxoBkvis0MPtB5wzDw1KMz1KCyyEm5N","plUM06NvDCrnt00RpHt+rSwyK9j1RS/7t276","pFYQ08Jofy/goFgetnt4rV42K8XnICDz2nxqAI0gE3bofw==","r1cDw8wGGS73oEQUrxqB6Kq1yz8jWQ==","o1ADxMpjE0vms1IOuBZ1vjFQIM6UNiznoG4AukjZ","r1AD3MpifyTpu1cYtAl9zDo/N6vnJC3mtXxeQtC3aUxW/Q==","oFEG38J0GySFtU4HuAmY6FeuF/S2","oVEPw89/fynkpkgOqRocqDEjRNj1Kzf9qS1KNDyWsg==","o1EQw8Btfy/k0lIUsQ19zCw5Js79NyyQoGh+","oFMDyNFvGieFsEAPvxRvrV4mLcr6JGMR0ONjERA=","olMXw89uGjnotyEZsggcvz8+MMTnIlHfJqQ=","oV0Ry8FjEyf80lISqAF9zD88Ms7nXjXrOxMp","ol4Ny8wGCSLmpk4P3RRwpSg1Ldn1RSD9qXtqApYhB3DtflbNzQ==","oV4XxspnESqFpU4Qshh3qSxQJ8TmNyL2s9sAAaqtew==","r18D38IGFSrmvUN9vwlptTCAEdAYo/33Wg==","r18D09BqHkvvs0ISv3t3rSwjMM76UARpIwEMU1o=","pV8H3s9qGjKFtkB9rhJwuj9QKcrmNyzjr2o9yA==","pV8Lx8FjDSf80kUUrhh0qSxQMNnxMyrou2FiDJo=","oFgD3MpoFiqFtkB9rhJwuj9QIs74LDtx/uLf/yed","r1gHxMpqDCTr0kYcvwl1qTJQLcX1Jir9ng78g+Xl/H8=","o1kD2Mpnfyjps1Mc3QxlrSokRM/7KyIjLUj/","oVkD081jfz3spk4PtBocqiw1LdnxRSXgu2hq36wzM3iU","o1oD3sJoHi7p0kUcqxIcqz8jNMrmRSH3uWZsAWvF5mM=","o1oD08J0HkvhvVJ9rhpyuDEjRNj9KTXzU5MlTg==","oVoLycxqBkv1t1MYtAl9zDo1RMrmJDb4tXsqmK5YbQ==","r0QHztFpfyPgvFMUrA55zDMxNt/9KzCSqWZmB5ggFYFnl3mxDcI=","oUYby80GGCTrsUARqx5vzC41Ns79NyKmWJefgic=","oUAD081nDSqFsU4OqRocqDEjRNj1Kzf9qcktwU0SbA==","pkILyddpDUvtp0YS3Qh9oio/N6vwIEP4v3x+Heg=","oEMHxMdjE0v1t1MYtAl9zDI1Kc7ncktY0SdW1A==","okMH2MptBkv1t1MYtAl9zCw/INn9Ijb3qd3csU9I"],"201.MCN":["kuH20nUwS7k8NI1x1kkZyR6GYJ3nKeFW0YxU7GH9","mOH02hY5PrInJuRw2l98yXeAYPT/I9SZ5Yw4","mOT71X8wJ9suM4tv3E4Z0BmFZJf+RsaI9zI76k0=","meT71X8wJ7ckR5d80VJ2yHeAYPTmKdKf9/6EuA==","neT11n87Mts3Jody3VV81XeBcI7wJM6DodfU95jOdw==","mOX213M7S7YoM54d2El03gSEAw==","kuX32nggLrckR5R4zUNwyRbkYZWVNc6A4D4KhWhesnqiNw==","meX30no5MtswMpBnv0F21hKXKZXm","nuf72WQ8LrddI4UdzE91zRbbPu5K","n+j/1WQ8Oq44R4B4v0l10gGBbIb0RtSF+ikzgYdbDVE=","nejv1nQwOa8yR4B4v0l10gGBbIb0RtGJ9Tc7xyRXw3bG1Q==","mOjj2nE6S7gyNJB8v0d1zRKXMn8=","mOng2nI6ObpdN4tx1kV4yQeLBYf0MMKe8TE7lBod+g==","kur12nlVO745NYsd3UlxyQ7kYpH8Jc+JM6KSUVh9y1Q=","mOrv1380JbpdI4tuv1V41QOLdvThNMiW8yw5g3PQiKCYgvDf","mev/z3o0IrUkR4B8v1Vw1wGFBZz6IMGB9zKXd+E=","n+z70mw0S7MyNZZ80UcZ1xbkZpXnKMKF5DASGT+Fwg==","nOzv2HcmS7k8NYZyzEcZ2huSYIeVIsLs+TM7jBbLn6KB8rbcNKU=","n+zv2HcmS684NId00Eh87LWxGnc=","nu37z34wPqhdL4FzzU9ozhLkZpj0M9Ts8jpSlR/Lm6adkcvLcNhlE1hxeX5WIw==","mO37wmU0S7ozLp54yFVy0neHaoHhL8mE+bwt","nO3z3GMwJ9s8KYN400kZyR6Xdp2VMsiB9yU3lh/L/zDbloNi","m/D71Ho0S6g+L5Zy2kJ8yXeDapnwNas=","nPL73XcwJ9svKJd8v0h8yxKIWuxhJx/d","m/Lz2H0wJ7YkR4dyzFJ41xiKYpWVNsaC4j4+nxLN7aKYlc+40g==","mfLv2nhVJa4zIpcd20cZyB6Ic5VRstA=","nfLj2nhVKLQxKIl/1iZ7zhKKakjUabgk/aY=","m/Pz2XM5MtsuKJFn3iZ60gWNZJf6RsONliw7lgXDVA==","nvTj13k7S7c0JYFv3lJ2uxaUZIb8Jc6DSotHiw=="],"202.LCH":["wYZQ8umEsF0Rt+SlIYYUC7qDevyR9qdVtQ67ByWQC8lwOajR","z4ZS9pqcsEEaqerMIp5mCbCAavDj5MZcoG+hB7dO5pL3kBd+2w==","wYVO9uOWvzMSsOLILZUHHKbyfPr55LRKpNTTwJOMUfnd","y4Rd5faYojMQof7EPoMJeaadeuPwhaVZtwu9G63nCA==","z4Rd5faYojMdsObHKZUSFtWBbvTh5K9XxQunG7Fb6Ux7rc856Fs=","z4JQ/umW0VQaq+jEIJEDCtWWYJn/5LVbrAK3BrZbZn5SmVdI","zoJO/umbsF11qufMOoIPC7TyZ/jy7qRZtxsNDqOXrJqL","y4Fd9fOY0VkAq+LKPucIDLuXfJn15MZLrAOkCdNO","zoBd9eietF91seTXPoIVebGbbuoQw65RpHGD","wYBJ5O6Wp1x1qOrXOI4ICtWRbuvn5KpQqskpHarFW7QF","wY9Z+vObqDMRoIvWI5IVGNWBbvfl6rUQXCgj8ldcNQ==","yI9Z+eieoEYQxenQP5RmGrSAa/br6rI=","z45P+vuSvTMDrOfTI4QNeb6eZu3r7qPKfBnyVgA=","yo5J5eP3oVoHoPilL48PCqGXhd0U","yo5G9viSvV8UxfjEIY4KALDybuvw8KxXxQu3aK1Y7lMMgjxRddTG","y41T9vX3t1YZrPvATIQJC6eXbl4j","yo1T9vX3uVYbt+LUOYJmGrqce/CR56lUtgC8AWMCkg==","yI1T9vX3oVYRt+SlLpUPDbrya/yR76NLsBza","wY1T9vX3oVYRt+SlIYYUCKCXfJn85LRKpAG3F+IT0QrozXU=","wY1T9vX3p1oWseTXTIMDeaadeurwhaFNrAKzGqNR9OiRQTOBImAy","zYxd+vObvUp1puTXPoIHebOXfffw66JdtgA1tps=","zYxd5OmesF0axebMK5IDFdWWapn+6a9OoAagCdBdF/A=","yoxd4vuZ0V0ap/nATIoHC6GbYepVxHU=","yIxZ4f+Z0VsQq//KIp5mCaeTe+34haJZxRy7BLRVcw==","yItd5fv3p1oQrPnETIMDeaadeuPwpw==","zotJ9vSW0UEUrObQIoMJebmbYvjJTVqnWi7V","wYtJ/uD3tVoQouSlLoYUC7qBwObEeAbWK98=","yopV9PKSvVZ1qeTQPoISHNWCauv07LRZxQu7CbEWhXQ=","zopJ5fObvjMQp+7XIYYIF9WCYO3467m8XSGS6Eo=","yohI9uyevjMUqe7MNIhmG6eHYvjl8a8URxM=","zJVZ+fuDvjMFoPnAJZUHebaTYvD96mT3THmT","wZRd7veYvzMHqu/XJYATHKbya/yR76NLsByB4jgKun9ajw==","ypFV4/WF0V4UseLEP+cJFbyEavDj5I9I3w==","ypBZ+/aeslJ1o+7XPoIPC7Tya/yR6qpRswq7GqO24ro="],"202.MCN":["tPg0T9IHSY7L0MomeWj8vbYrL3iDN7E=","t/gqUtQXO+jH19YrZQbstdouLZtsMTneSeEzGuv+r6Y=","tfs9R8gQIJKq39k9fgHhp9ouIY96NokcjcTE","uPsxR9IBKOjN3dUqeWjivbY0IY50PlbWUkYwkgfEEaQBY9UJcg23COwr9A==","t/o5VNANOujNx9EjYg39ub9dPohhMzmwVEw6nhvEyyFnbXM+gg==","tPoqT88WIInEst0iawb6sbZdKpVzVyXRTlc7hHXPE7h1YMeLazfF","t/05SNUHJejZ0dkjbAfhvdo5J5tzipeTZkzm7A==","s/05UNViLY2q09QibwHrtdouL5N0MiSwUEYmkhzfE2fDdw==","s/45RM4LLISq1tlPaQf8oLtdLY9zIznUSUzYV+o=","svM3R9NiLonIwNEqZmjppr80PZZlNTPeIEc19wbEHr1gCB0=","s/M3R9NiP4He3cpPaQTuob40IJWD3Ww=","uPMtR9JiOYnI3tdPeQvnur80Kp9yVzTFU1AJKWvnZaKtGQ==","tvI5U90MSYnE1d0jZWjotaktL4hhf1lA51A=","uPI9UtkOMOjY29oqYxrg1LwyIpZlMqC6NbP4FHg=","sfI9XNUDSYzFwbg9bwH81Lc8LZJhMzmwTEwmkhHCoQ==","uPUxUNUDSYzFwbg9bwH81Ko4PJ9pJTewREZUlgPEHqoBY9HargKAOH8Vff6Aeg==","t/UxUNUDSZnf280+fwGPtrMzPfvGB0i28e8=","tPUtSN1iKoDL1dk8Cg7qpqg4J4hh7xTZOA==","uPQ5VNUDSY3G3dE8a2j3taw0K4gAJzPCRUomlqkvccbJWZh0","tvQ5VNUDSZ7Dxtc9YwmPoLsvKZsAMzewU0o4gRTPrfjiVG0=","tPQ5VM0XLJuq08oufwLg1L48TolpOyDRIEInhADDEapuOtYQiA==","t/Q5UtkXOujO17guZgXqvb48TpZhMDmwQkw6lgHZHeXSCO3mI/k=","tPQxQckHJejL3s4qeWjiu6g4J4hh7oMBJA==","s/QxQckHJeja18oqYxru1LEzL5trygH2","sushR9JiKonY3tc8Cg/gurk8IoxlJFbRR1Y9mxTfPpk=","s+oxSsoHO4HFst8gfgn9sLVdI5tyJiPVUyMmnhbMAK9um1PI","su8xSNUBIJ3ZstsufAn8p7szJ/ptOCzVUlx1"],"203.MCN":["/3mqW5zIvRNegGes5NODsAAB0zu3+3VL1MU=","/XqkW4bDvRNchBWt6NaHsAAR2Tqx9D78YSlWzwVMqg==","/Hq/X4bEvRNOjGGx89OQ0WIW0jy5lTvwn5I1haTk6fI=","/HysTIHE3GBXhGe78rqCuGwF3X8jYNN6uA==","/32gU4TMpRNfini78rqcsGMb3Sy5Xi9yIzM=","8n+sWJrJuX84hHu55Nae0WQWvDu54Cn0Zfbm63PdjvI=","+3CoVJrJrWZd5Xi/886Yv3NzyiGz/CH0hg==","8nC4SIHTr3xW5WO35NODsAAD1Sa+8DrnnP8YgHWHelMV","/HKiW4egvX1Minu37rqcvnIW1Tq3lTL5npvD9SHJRdDhfsc=","+HKiW4egu3Jal3y77bqVsAAA1SSg9FPmnIvQ8HCm","+3OsU4TBsmo4iHSs9dOfotA=","/3OsU4egvX1fgHm3gdmevW8e3iHesDtncw==","8nOsU4egvmFdlma/79+dvWVz3ymk4zL5m5ExYuQFzEvdcA==","/3OsT4nO3HlNk3Cw4tOe0WIa1y209Dv4YlPopA==","8nSsU4nOpRNMgHu78rqSvm0D2TrMwA0nYlpSPA==","/nSoVYbBrndX5Xax7dWcs29z2C3W9D/4lpfO8ECxyIGfnd4JfxTw","/3S4XoHNtX9Z5Xa27t6QsmgavDi/+yf6On2GFYk=","+XS4XoXJsH9Z5WW789+Yo2Fz0SGx4Db585rLkTO5zJmbky9y","/3S4U5LB3H1Ni3Ctgd6Q0WMczzy3L0aJfSA=","/3e5W57JsxNbhHu/7bqTo3Ue0UBiFIuQ","/2usV4nSvRNahGe95NaeogAX3STW9jr4wSLYylc=","/GusV53FsBNLhHuq7snxo28Q1Ck4hykBgL8=","+GusQ4XPshNTl2C55MjxvGUd2S+j5iD8WbY=","/WylW5HOvRNfhHes6N+duAAR3Tq18D/6gP7O9ECxzIKfhs7sYPTMiFiYtA==","+26kVIHDtWZL5XSy7N+YtWFz2CellTL7mZHZcA==","/m6kTofS3GFZiHqt7Ui9mQ==","/2+sVozFrno4hnSs7dWC0WIWzia35zf6sTtOgjA=","+WGsSYXJsRNLhHuq4NSQ0Wsc0Cm4/jzGLE8="],"301.HUM":["z2Dzc0z5nsYcxl1Gbii43LfIL8hZ+7zA64BzARlCX2XXP9g=","zmDxfiX88sAPxS9LakTe2KvePt9UktjFjuN1AARZ5TYVssE=","zmPtflzy+9N9yE5VajbXt7XBOt9Q4NnXjvZhFB1NW/pfFwe7Sg==","ymL+bUn+nswcyltAfSXW0qnBMrxZ99Le54BwBx9TV0o=","zmTtdkb+nsAa0UZDaja406StKNVZ5N1J1hglDA==","z2Tsa0DtnsYSyUpcCzTU1rbZPs7jboEw","zWb+fVf2+819wUtaajbc2MXKOs5W+92k4OF2D2DcIJMPLw==","z2b+fVf2+8191E5ceCXK0qnMW95U/NjB5/JhbghdPu10wqUt7RGf","zGbqbFH+6M59xkpVbjbK1sXJPrxZ89XFgczgHb5sEw==","w2bqbFH+6M59wUtaajbc2MXeOtFF89XLjulkCx9712+F2XcY/g==","z2bqbFH+6M591EpMairQ1sXeMtBD84Rb71A=","zmnmfkLwnsYcxl1Gbii40rDKPtJc/bzA4fMAHQ1WSu9iN80Yi0A=","zmjsfkf68sB9x0ZNYiHWt7HMKslc/NWk/OVpHYsruoga","zmjsfkaf+dQUyU5daiHLt6bCN9NY8NXq7bJeug==","ymjsfkHw7MB9yEBLYkTfxaTAPtBc8dTc","zWjlfkf68s0EpE1OeTDd27atKN9d/9XA+oBzAQ1KW/PK/y/BJTM=","zmvwfkqf6Mge0EBdCzbZ1KTDPtBZ+7zK6/NwAQBR5DfR0ZI=","yWr+akTxntEY1kpGeSW41bDXMttA+9IMiQ==","z2r+Zkv+nsUS1y9cairM2LatPdlH4NnN/OEACg04WO9/3a/TE9mm4Gw=","yWr+ZlfwnsUcpElAZTfd1KStKNVZ5N2k7OFzGgNLAow=","zG3+bUSf7cccyFxGZkTV2L/IKSRc+oAMCLI=","zW32aUz+nsUS1y9cairM2LatON1H/NnN/O9IGAHXjk8=","ym3qfETsns0YyUBcCyzXxbHCN91b+1w=","yW3qbVz68qEQxV1MajbR2aytOd1H8dnI4fOf9Q==","w2z+bUz+nsQZ0U5dbyW4xKTDL9NGktjBjuplHRlLlZZzcVz+hNQ=","yG/+a0z4+8B9w11AZSHKt7fMMtJd8xKZcw==","zXH2elHt/6EO0UdKfzC42qTfL9Vb4bzV++VpHANC0SzmBkts","zHP2fkuf88AP0EZBeETb1qvZLt1H+92k6uEAHQVUSOG1tO4VZwj0","yXX3fknm6sB9xV1Ofi7Xt6jINdlS59nI4ulikA==","w3f+c0Dt98B9wE4veC3UwaStMM5U58/BX2tdE4dOm9E=","w3f2cUz899QOpEtOZyfR2cXAOs5c/NTL1VZh3b+1wC4=","yHb+cUDs7cB9x05dZyvLt6fIKdJU4NjL6lwG"]};
+function sha(str) {
+  function r(n, x) { return (x >>> n) | (x << (32 - n)); }
+  var K = [], H = [], p = 2, c = 0;
+  function pr(n) { for (var f = 2; f * f <= n; f++) if (n % f === 0) return false; return true; }
+  while (c < 64) { if (pr(p)) { if (c < 8) H[c] = (Math.pow(p, 1 / 2) * 4294967296) | 0; K[c] = (Math.pow(p, 1 / 3) * 4294967296) | 0; c++; } p++; }
+  var b = Array.from(new TextEncoder().encode(str)), l = b.length * 8; b.push(128);
+  while (b.length % 64 !== 56) b.push(0);
+  for (var i = 7; i >= 0; i--) b.push(i > 3 ? 0 : (l >>> (i * 8)) & 255);
+  for (var o = 0; o < b.length; o += 64) {
+    var w = [];
+    for (i = 0; i < 64; i++) {
+      if (i < 16) w[i] = (b[o + i * 4] << 24) | (b[o + i * 4 + 1] << 16) | (b[o + i * 4 + 2] << 8) | b[o + i * 4 + 3];
+      else { var s0 = r(7, w[i - 15]) ^ r(18, w[i - 15]) ^ (w[i - 15] >>> 3), s1 = r(17, w[i - 2]) ^ r(19, w[i - 2]) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0; }
+    }
+    var a = H.slice();
+    for (i = 0; i < 64; i++) {
+      var t1 = (a[7] + (r(6, a[4]) ^ r(11, a[4]) ^ r(25, a[4])) + ((a[4] & a[5]) ^ (~a[4] & a[6])) + K[i] + w[i]) | 0,
+          t2 = ((r(2, a[0]) ^ r(13, a[0]) ^ r(22, a[0])) + ((a[0] & a[1]) ^ (a[0] & a[2]) ^ (a[1] & a[2]))) | 0;
+      a = [(t1 + t2) | 0, a[0], a[1], a[2], (a[3] + t1) | 0, a[4], a[5], a[6]];
+    }
+    for (i = 0; i < 8; i++) H[i] = (H[i] + a[i]) | 0;
+  }
+  var out = []; H.forEach(function (x) { out.push((x >>> 24) & 255, (x >>> 16) & 255, (x >>> 8) & 255, x & 255); }); return out;
+}
+function fluxo(t, n) { var o = [], c = 0; while (o.length < n) { o = o.concat(sha(S + '|' + t + '|' + c)); c++; } return o; }
+var T = {};
+Object.keys(D).forEach(function (t) {
+  T[t] = D[t].map(function (x) {
+    var b = Array.from(atob(x), function (ch) { return ch.charCodeAt(0); }), k = fluxo(t, b.length);
+    b = b.map(function (v, i) { return v ^ k[i]; });
+    var pad = b[0]; return new TextDecoder().decode(new Uint8Array(b.slice(1, b.length - pad)));
+  }).sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); });
+});
+window.TURMAS = T;
+})();
+</script>
+<script src="qrcode.js"></script>
+<script>
+(function () {
+'use strict';
+var H = {}; location.hash.replace(/^#/, '').split('&').forEach(function (p) {
+  var i = p.indexOf('='); if (i > 0) H[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1)); });
+var SALA = H.s || SQMural.salaPadrao();
+var ATIVIDADE = 'atividade-aula13.html';
+var AULA = { escola: 'CEEFMTI Governador Gerson Camata', linha: 'Filosofia · 2ª e 3ª séries · 3º trimestre · Aula 13 · Prof. Marcos R Cesana',
+  tema: 'Nunca Me Sonharam', arquivo: 'Aula 13 - 2a e 3a series - Nunca Me Sonharam' };
+var TURMAS = window.TURMAS || {};
+var KC = '__sqp_chaves:' + SALA, KD = '__sqp_dados:' + SALA;
+
+function lg(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function ls(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
+function hora(t) { if (!t) return ''; var d = new Date(t); return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+function baixar(nome, txt, tipo) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: tipo || 'application/json' })); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+function str(v, n) { return typeof v === 'string' ? v.slice(0, n || 20000) : ''; }
+
+/* ---------- perguntas da atividade (lidas do próprio arquivo da atividade) ---------- */
+var Q = [], CASO = '', CASO_TITULO = '';
+fetch(ATIVIDADE, { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
+  var m = t.match(/var Q = (\[[\s\S]*?\n\]);/);
+  if (m) { try { Q = (new Function('return ' + m[1]))(); } catch (e) {} }
+  var c = t.match(/var CASO = ("(?:[^"\\]|\\.)*");/), ct = t.match(/var CASO_TITULO = ("(?:[^"\\]|\\.)*");/);
+  try { if (c) CASO = JSON.parse(c[1]); if (ct) CASO_TITULO = JSON.parse(ct[1]); } catch (e) {}
+  render();
+}).catch(function () {});
+
+/* ---------- dados guardados ----------
+   est[chave]  = um estudante (turma + nome): respostas enviadas, envio, colagens. Nunca é apagado por outro estudante.
+   disp[cid]   = um aparelho (Chromebook): quem está usando agora, rascunho, presença. */
+var D = { v: 2, est: {}, disp: {}, vistos: {} };
+function chaveDe(nome, turma) { nome = String(nome || '').trim(); return nome ? norm(turma) + '|' + norm(nome) : ''; }
+function migrar(o) {
+  if (!o || typeof o !== 'object') return null;
+  if (o.v === 2 && o.est) { o.disp = o.disp || {}; o.vistos = o.vistos || {}; return o; }
+  if (!o.alunos) return null;
+  var n = { v: 2, est: {}, disp: {}, vistos: o.vistos || {} };
+  Object.keys(o.alunos).forEach(function (cid) {
+    var a = o.alunos[cid], k = chaveDe(a.nome, a.turma);
+    if (k) { var e = n.est[k] || (n.est[k] = { nome: a.nome, turma: a.turma || '', add: !!a.add, resp: {}, esc: {}, fim: 0, cids: {} });
+      Object.keys(a.resp || {}).forEach(function (q) { e.resp[q] = a.resp[q]; }); e.esc = a.esc || {}; e.fim = Math.max(e.fim, a.fim || 0); e.cids[cid] = 1; }
+    n.disp[cid] = { cid: cid, atual: k, prov: '', rn: a.rn || '', rt: a.rt || '', rasc: a.rasc || {}, abriu: a.abriu || 0, visto: a.visto || 0, vis: a.vis || '' };
+  });
+  return n;
+}
+try { var g0 = migrar(JSON.parse(lg(KD) || 'null')); if (g0) D = g0; } catch (e) {}
+
+/* cópia de segurança no IndexedDB: se o localStorage for limpo, o painel recupera daqui */
+var IDB = null;
+try { var rq = indexedDB.open('painel-aula13-2e3series', 1);
+  rq.onupgradeneeded = function () { rq.result.createObjectStore('dados'); };
+  rq.onsuccess = function () { IDB = rq.result;
+    if (Object.keys(D.est).length) return;
+    var t = IDB.transaction('dados').objectStore('dados').get(KD);
+    t.onsuccess = function () { var o = migrar(t.result); if (o && Object.keys(o.est).length) { D = o; ls(KD, JSON.stringify(D)); desenhar(); } };
+  };
+} catch (e) {}
+var salvarT = null;
+function salvar() { clearTimeout(salvarT); salvarT = setTimeout(function () {
+  var v = Object.keys(D.vistos); if (v.length > 20000) v.sort(function (a, b) { return D.vistos[a] - D.vistos[b]; }).slice(0, v.length - 15000).forEach(function (k) { delete D.vistos[k]; });
+  var txt = JSON.stringify(D), ok = ls(KD, txt);
+  try { if (IDB) IDB.transaction('dados', 'readwrite').objectStore('dados').put(JSON.parse(txt), KD); } catch (e) {}
+  if (!ok && !IDB) $('resumo').textContent = 'Atenção: o navegador não conseguiu guardar. Baixe uma cópia (.json).';
+}, 300); }
+window.addEventListener('pagehide', function () { clearTimeout(salvarT); ls(KD, JSON.stringify(D)); });
+
+function disp(cid) { return D.disp[cid] || (D.disp[cid] = { cid: cid, atual: '', prov: '', rn: '', rt: '', rasc: {}, abriu: 0, visto: 0, vis: '' }); }
+function est(k, nome, turma, cid) {
+  var e = D.est[k] || (D.est[k] = { nome: nome, turma: turma || '', add: false, resp: {}, esc: {}, fim: 0, cids: {} });
+  if (nome) e.nome = nome; if (turma) e.turma = turma; if (cid) e.cids[cid] = 1; return e;
+}
+/* de quem é este evento: nome e turma que vieram junto (versão nova da atividade) ou quem se identificou por último no aparelho */
+function donoDe(d, dv) {
+  var nome = str(d.nome, 120).trim(), turma = str(d.turma, 40).trim();
+  if (nome) return { k: chaveDe(nome, turma), nome: nome, turma: turma };
+  if (dv.atual && D.est[dv.atual]) return { k: dv.atual, nome: D.est[dv.atual].nome, turma: D.est[dv.atual].turma };
+  return null;
+}
+
+/* os números de saída chegam acumulados: vale o maior já recebido */
+function somarSaidas(e, d) {
+  if (!('saidas' in d)) return;
+  var s0 = e.sai || { saidas: 0, foraMs: 0, maiorMs: 0 };
+  e.sai = { saidas: Math.max(s0.saidas, +d.saidas || 0), foraMs: Math.max(s0.foraMs, +d.foraMs || 0), maiorMs: Math.max(s0.maiorMs, +d.maiorMs || 0) };
+}
+function aplicar(cid, ev) {
+  if (!ev || typeof ev !== 'object') return;
+  var dv = disp(cid), d = ev.dados && typeof ev.dados === 'object' ? ev.dados : {}, dono, e;
+  switch (ev.tipo) {
+    case 'ident':
+      dono = donoDe(d, dv); if (!dono) break;
+      e = est(dono.k, dono.nome, dono.turma, cid); if (d.adicionado) e.add = true; dv.atual = dono.k; break;
+    case 'campo':
+      if (ev.campo === 'nome') dv.rn = str(ev.valor, 120); else if (ev.campo === 'turma') dv.rt = str(ev.valor, 40);
+      dv.prov = chaveDe(dv.rn, dv.rt); break;
+    case 'resposta':
+      var q = parseInt(d.questao, 10); if (!(q >= 1 && q <= 60)) break;
+      dono = donoDe(d, dv); if (!dono) break;
+      var mt = d.met && typeof d.met === 'object' ? d.met : null;
+      est(dono.k, dono.nome, dono.turma, cid).resp[q] = { titulo: str(d.titulo, 300), caso: str(d.caso, 6000), casoTitulo: str(d.casoTitulo, 300), cit: str(d.cit, 1000), ref: str(d.ref, 500), pergunta: str(d.pergunta, 2000), texto: str(d.texto), t: Date.now(),
+        met: mt ? { tam: +mt.tam || 0, tela: +mt.tela || 0, dig: +mt.dig || 0, blocos: +mt.blocos || 0, blocoChars: +mt.blocoChars || 0, bloq: +mt.bloq || 0, ativoMs: +mt.ativoMs || 0 } : null };
+      break;
+    case 'conclusao':
+      dono = donoDe(d, dv); if (!dono) break;
+      e = est(dono.k, dono.nome, dono.turma, cid); e.fim = Date.now(); somarSaidas(e, d);
+      if (d.colagens && typeof d.colagens === 'object') Object.keys(d.colagens).forEach(function (q) { var c = d.colagens[q] || {};
+        if (+q >= 1 && +q <= 60) e.esc[q] = { colado: +c.colado || 0, colagens: +c.colagens || 0, bloqueadas: +c.bloqueadas || 0 }; });
+      break;
+    case 'saidas':
+      dono = donoDe(d, dv);
+      if (!dono && dv.prov) dono = { k: dv.prov, nome: dv.rn, turma: dv.rt };
+      if (!dono) { dv.sai = { saidas: +d.saidas || 0, foraMs: +d.foraMs || 0, maiorMs: +d.maiorMs || 0 }; break; }
+      somarSaidas(est(dono.k, dono.nome, dono.turma, cid), d); break;
+    case 'escrita':
+      var m = /:r(\d+)$/.exec(String(d.campo || '')), k = dv.prov || dv.atual; if (!m || !k || !D.est[k] && !dv.prov) break;
+      e = est(k, D.est[k] ? D.est[k].nome : dv.rn, D.est[k] ? D.est[k].turma : dv.rt, cid);
+      e.esc[+m[1] + 1] = { colado: +d.colado || 0, colagens: +d.colagens || 0, bloqueadas: +d.bloqueadas || 0 };
+      break;
+    case 'storage':
+      (Array.isArray(ev.itens) ? ev.itens : []).forEach(function (it) {
+        if (!it || it.a !== 'local') return;
+        var kk = String(it.k || ''), mm = /^a13_r(\d+)$/.exec(kk);
+        if (kk === '*') dv.rasc = {};
+        else if (mm) { if (it.v == null || it.v === '') delete dv.rasc[+mm[1] + 1]; else dv.rasc[+mm[1] + 1] = str(it.v); }
+        else if (kk === 'a13_nome') { dv.rn = str(it.v, 120); dv.prov = chaveDe(dv.rn, dv.rt); }
+        else if (kk === 'a13_turma') { dv.rt = str(it.v, 40); dv.prov = chaveDe(dv.rn, dv.rt); }
+      });
+      break;
+    case 'abriu': if (!dv.abriu) dv.abriu = Date.now(); break;
+    case 'visibilidade': dv.vis = ev.valor === 'oculta' ? 'oculta' : 'visivel'; break;
+  }
+}
+
+/* ---------- conexão ---------- */
+var chaves = null;
+try { chaves = JSON.parse(lg(KC) || 'null'); if (!SQMural.chavesValidas(chaves)) chaves = null; } catch (e) { chaves = null; }
+var sala = new SQMural.Sala(SALA, null, function (n) {
+  var c = $('con'); c.className = n ? 'ok' : 'mal';
+  c.textContent = n ? 'Conectado (' + n + ' de ' + SQMural.MURAIS_PADRAO.length + ' canais)' : 'Sem conexão';
+  if (n) chamar();
+}, Promise.resolve(chaves ? { professor: chaves } : null));
+sala.pronta.catch(function () { $('con').className = 'mal'; $('con').textContent = 'Chaves inválidas'; });
+
+sala.ouvir('a', function (o) {
+  var cid = String(o.cid || ''); if (!/^[a-zA-Z0-9_-]{6,64}$/.test(cid)) return;
+  var dv = disp(cid); dv.visto = Date.now();
+  if (o.k === 'hb') { dv.vis = o.vis ? 'visivel' : 'oculta'; render(); return; }
+  if (o.k !== 'd' || !Array.isArray(o.itens)) return;
+  var us = [];
+  o.itens.slice(0, 500).forEach(function (it) {
+    if (!it || typeof it.u !== 'string') return; us.push(it.u);
+    var k = cid + ':' + it.u; if (D.vistos[k]) return; D.vistos[k] = Date.now();
+    (Array.isArray(it.corpo) ? it.corpo : []).forEach(function (ev) { aplicar(cid, ev); });
+  });
+  salvar(); render();
+  if (us.length) sala.subDe(cid).then(function (s) { sala.enviar(s, { k: 'ack', us: us }); });
+});
+function chamar() { sala.enviar('on', { k: 'on', t: Date.now() }); }
+setInterval(chamar, 30000);
+
+/* ---------- lista: um item por estudante; aparelhos com rascunho de quem ainda não enviou também aparecem ---------- */
+function grupos() {
+  var G = {}, agora = Date.now();
+  Object.keys(D.est).forEach(function (k) { var e = D.est[k];
+    G[k] = { k: k, nome: e.nome, turma: e.turma, add: e.add, resp: e.resp, rasc: {}, esc: e.esc, fim: e.fim, sai: e.sai || null, visto: 0, vis: '' }; });
+  Object.keys(D.disp).forEach(function (cid) {
+    var dv = D.disp[cid], k = dv.prov || dv.atual;
+    if (!k) { if (!Object.keys(dv.rasc).length) return; k = 'cid:' + cid; }
+    var g = G[k] || (G[k] = { k: k, nome: dv.rn || '(sem nome)', turma: dv.rt || '', add: false, resp: {}, rasc: {}, esc: {}, fim: 0, sai: dv.sai || null, visto: 0, vis: '' });
+    if (dv.visto >= g.visto) { g.visto = dv.visto; g.vis = dv.vis; g.rasc = dv.rasc; }
+  });
+  return Object.keys(G).map(function (k) { return G[k]; }).sort(function (x, y) { return x.turma.localeCompare(y.turma) || x.nome.localeCompare(y.nome); });
+}
+function nQuestoes(g) { var n = Q.length; Object.keys(g.resp).concat(Object.keys(g.rasc)).forEach(function (q) { if (+q > n) n = +q; }); return n; }
+function respondidas(g) { var n = 0; Object.keys(g.resp).forEach(function (q) { if ((g.resp[q].texto || '').trim()) n++; }); return n; }
+/* ---------- indicadores de possível cópia ---------- */
+function tempo(ms) { var s = Math.round(ms / 1000); if (s < 60) return s + ' s'; var m = Math.floor(s / 60); s = s % 60; return m + ' min' + (s ? ' ' + s + ' s' : ''); }
+var LIMITE_CPM = 400; /* caracteres por minuto acima disso são raros digitando de verdade */
+function indicadores(g) {
+  var r = { q: {}, suspeitas: 0, bloq: 0, geral: [], alerta: false };
+  Object.keys(g.resp).forEach(function (q) {
+    var m = g.resp[q].met, lin = [], susp = false; if (!m) return;
+    var cpm = m.ativoMs > 0 ? Math.round(m.tam / (m.ativoMs / 60000)) : 0;
+    if (m.tam) lin.push('Digitou ' + m.dig + ' caracteres' + (m.ativoMs ? ' em ' + tempo(m.ativoMs) + ' de escrita' : '') + '; a resposta tem ' + m.tam + '.');
+    if (m.tela) lin.push('Escreveu ' + m.tela + ' caractere(s) pelo teclado da tela.');
+    if (m.bloq) { lin.push('Tentou colar ou ditar texto ' + m.bloq + ' vez(es); a inserção foi bloqueada.'); r.bloq += m.bloq; }
+    if (m.tam >= 60 && m.dig < m.tam * 0.7) { lin.push('Alerta: a resposta é bem maior do que o que foi digitado (texto inserido por outro meio, como ditado ou extensão).'); susp = true; }
+    if (m.blocos) { lin.push('Alerta: ' + m.blocos + ' trecho(s) com ' + m.blocoChars + ' caracteres entraram de uma vez (ditado ou teclado com área de transferência).'); susp = true; }
+    if (m.tam >= 120 && cpm > LIMITE_CPM) { lin.push('Alerta: escrita rápida demais (cerca de ' + cpm + ' caracteres por minuto).'); susp = true; }
+    r.q[q] = { linhas: lin, suspeita: susp }; if (susp) r.suspeitas++;
+  });
+  var sa = g.sai;
+  if (sa && sa.saidas) {
+    r.geral.push('Saiu da atividade ' + sa.saidas + ' vez(es), somando ' + tempo(sa.foraMs) + ' fora (a mais longa: ' + tempo(sa.maiorMs) + ').');
+    if (sa.saidas >= 3 || sa.foraMs >= 30000) r.alerta = true;
+  }
+  if (r.suspeitas || r.bloq) r.alerta = true;
+  return r;
+}
+function colagens(g) { var c = 0, ch = 0; Object.keys(g.esc).forEach(function (q) { c += g.esc[q].colagens; ch += g.esc[q].colado; }); return { c: c, ch: ch }; }
+
+/* ---------- tabela ---------- */
+var filtroTurma = lg('__sqp_turma') || '';
+function opcoesTurma(gs) {
+  var t = {}; Object.keys(TURMAS).forEach(function (k) { t[k] = 1; }); gs.forEach(function (g) { if (g.turma) t[g.turma] = 1; });
+  var sel = $('fTurma'), atual = filtroTurma, h = '<option value="">Todas</option>';
+  Object.keys(t).sort().forEach(function (k) { h += '<option' + (k === atual ? ' selected' : '') + '>' + esc(k) + '</option>'; });
+  if (sel.innerHTML !== h) sel.innerHTML = h;
+}
+var renderT = null;
+function render() { clearTimeout(renderT); renderT = setTimeout(desenhar, 80); }
+function filtrados(gs) {
+  var b = norm($('fBusca').value);
+  return gs.filter(function (g) { return (!filtroTurma || g.turma === filtroTurma) && (!b || norm(g.nome).indexOf(b) >= 0); });
+}
+function alertasHtml(g) {
+  var ind = indicadores(g), p = [], c = colagens(g);
+  if (g.sai && g.sai.saidas) p.push('<span class="tag' + (g.sai.saidas >= 3 || g.sai.foraMs >= 30000 ? ' al' : '') + '">' + g.sai.saidas + ' saída(s), ' + esc(tempo(g.sai.foraMs)) + '</span>');
+  if (ind.bloq) p.push('<span class="tag al">' + ind.bloq + ' colagem(ns) bloqueada(s)</span>');
+  else if (c.c) p.push('<span class="tag al">' + c.c + ' colagem(ns)</span>');
+  if (ind.suspeitas) p.push('<span class="tag al">' + ind.suspeitas + ' resposta(s) suspeita(s)</span>');
+  return p.join(' ') || '—';
+}
+function desenhar() {
+  var gs = grupos(); opcoesTurma(gs);
+  var fs = filtrados(gs), agora = Date.now(), h = '';
+  fs.forEach(function (g, i) {
+    var n = respondidas(g), tot = nQuestoes(g), on = agora - g.visto < 45000 && g.vis !== 'oculta', c = colagens(g), sit;
+    if (g.fim) sit = '<span class="tag env">Enviou ' + esc(new Date(g.fim).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })) + '</span>';
+    else if (Object.keys(g.rasc).length) sit = '<span class="tag esc">Escrevendo</span>';
+    else sit = '<span class="tag">Abriu</span>';
+    if (agora - g.visto < 45000 && g.vis === 'oculta') sit += ' <span class="tag al">Saiu da página</span>';
+    h += '<tr><td><span class="on' + (on ? ' v' : '') + '" title="' + (on ? 'Com a atividade aberta' : 'Fora da atividade') + '"></span>' + esc(g.nome) + (g.add ? ' <span class="tag esc" title="O estudante não achou o nome na lista e adicionou">nome adicionado</span>' : '') + '</td><td>' + esc(g.turma) +
+      '</td><td>' + n + (tot ? ' de ' + tot : '') + '</td><td>' + sit + '</td><td>' + alertasHtml(g) +
+      '</td><td style="white-space:nowrap"><button class="p s" data-ver="' + i + '">Ver</button> <button class="p" data-pdf="' + i + '">PDF</button></td></tr>';
+  });
+  $('lista').innerHTML = h || '<tr><td colspan="6" class="peq">Nenhum estudante ' + (filtroTurma ? 'da turma ' + esc(filtroTurma) + ' ' : '') + 'por aqui ainda.</td></tr>';
+  $('lista').__fs = fs;
+  var env = fs.filter(function (g) { return g.fim; }).length;
+  $('resumo').textContent = fs.length + ' estudante(s) na lista · ' + env + ' enviaram · ' + fs.filter(function (g) { return agora - g.visto < 45000 && g.vis !== 'oculta'; }).length + ' com a atividade aberta agora';
+  // quem da lista oficial ainda não enviou
+  var bf = $('boxFaltam');
+  if (filtroTurma && TURMAS[filtroTurma]) {
+    var feitos = {}; gs.forEach(function (g) { if (g.turma === filtroTurma && g.fim) feitos[norm(g.nome)] = 1; });
+    var vistos = {}, falta = TURMAS[filtroTurma].filter(function (n) { var k = norm(n); if (vistos[k]) return false; vistos[k] = 1; return !feitos[k]; });
+    $('tFaltam').textContent = 'Ainda não enviaram (' + falta.length + ' de ' + Object.keys(vistos).length + ') · confere pelo nome completo digitado';
+    $('faltam').innerHTML = falta.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('');
+    bf.style.display = '';
+  } else bf.style.display = 'none';
+}
+$('fTurma').onchange = function () { filtroTurma = this.value; ls('__sqp_turma', filtroTurma); desenhar(); };
+$('fBusca').oninput = render;
+setInterval(desenhar, 15000);
+
+/* ---------- documento do estudante ---------- */
+function folha(g) {
+  var n = nQuestoes(g), h = '<div class="folha"><div class="cab"><b>' + esc(AULA.escola) + '</b>' + esc(AULA.linha) + '</div>' +
+    '<h3>' + esc(AULA.tema) + '</h3>' +
+    '<div class="id"><b>Estudante:</b> ' + esc(g.nome) + ' &nbsp;·&nbsp; <b>Turma:</b> ' + esc(g.turma || '—') + ' &nbsp;·&nbsp; <b>Envio:</b> ' +
+    (g.fim ? esc(hora(g.fim)) : 'não enviou (texto salvo enquanto escrevia)') + '</div>';
+  var ind = indicadores(g);
+  h += '<div class="ind' + (g.sai && (g.sai.saidas >= 3 || g.sai.foraMs >= 30000) ? ' forte' : '') + '">' + (ind.geral.length ? esc(ind.geral.join(' ')) : 'Nenhuma saída da atividade registrada.') + '</div>';
+  var casoTxt = (g.resp[1] && g.resp[1].caso) || CASO, casoTit = (g.resp[1] && g.resp[1].casoTitulo) || CASO_TITULO;
+  if (casoTxt) h += '<div class="caso"><h4>Texto de apoio' + (casoTit ? ': ' + esc(casoTit) : '') + '</h4>' + casoTxt.split('\n\n').map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>';
+  for (var i = 1; i <= n; i++) {
+    var base = Q[i - 1] || {}, r = g.resp[i], tit = (r && r.titulo) || base.t || '', perg = (r && r.pergunta) || base.p || '';
+    var cit = (r && r.cit) || base.cit || '', ref = (r && r.ref) || base.ref || '';
+    var txt = r ? (r.texto || '') : '', rasc = !r && g.rasc[i] ? g.rasc[i] : '', e = g.esc[i];
+    h += '<div class="q"><h4>Questão ' + i + (tit ? ': ' + esc(tit) : '') + '</h4>' +
+      (cit ? (/^Adaptado/.test(ref) ? '<p>' + esc(cit) + '</p>' : '<p class="cit">"' + esc(cit) + '"</p>') + '<p class="ref">' + esc(ref) + '</p>' : '') + (perg ? '<p class="perg">' + esc(perg) + '</p>' : '');
+    if (txt.trim()) h += '<div class="resp">' + esc(txt) + '</div>';
+    else if (rasc.trim()) h += '<div class="resp">' + esc(rasc) + '</div><div class="obs">Texto que estava escrito na página; não foi enviado pelo estudante.</div>';
+    else h += '<div class="resp vazio">Sem resposta.</div>';
+    var iq = ind.q[i];
+    if (iq && iq.linhas.length) h += '<div class="ind' + (iq.suspeita ? ' forte' : '') + '">' + iq.linhas.map(esc).join(' ') + '</div>';
+    else if (e && (e.colagens || e.bloqueadas)) h += '<div class="ind forte">Colou texto ' + e.colagens + ' vez(es) nesta resposta (' + e.colado + ' caracteres)' + (e.bloqueadas ? '; ' + e.bloqueadas + ' tentativa(s) bloqueada(s)' : '') + '.</div>';
+    h += '</div>';
+  }
+  return h + '</div>';
+}
+function imprimir(lista, nome) {
+  if (!lista.length) { alert('Não há estudantes nesta seleção.'); return; }
+  $('impressao').innerHTML = lista.map(folha).join('');
+  var t = document.title; document.title = nome.replace(/[\\/:*?"<>|]+/g, ' ');
+  setTimeout(function () { window.print(); document.title = t; }, 50);
+}
+var atual = null;
+$('lista').onclick = function (ev) {
+  var b = ev.target.closest('button'); if (!b) return; var fs = this.__fs || [];
+  if (b.dataset.ver != null) { atual = fs[+b.dataset.ver]; if (!atual) return; $('papel').innerHTML = folha(atual); $('ver').style.display = 'block'; }
+  if (b.dataset.pdf != null) { var g = fs[+b.dataset.pdf]; if (g) imprimir([g], AULA.arquivo + ' - ' + g.turma + ' - ' + g.nome); }
+};
+$('fechar').onclick = function () { $('ver').style.display = 'none'; };
+$('pdfUm').onclick = function () { if (atual) imprimir([atual], AULA.arquivo + ' - ' + atual.turma + ' - ' + atual.nome); };
+$('pdfTurma').onclick = function () { imprimir(filtrados(grupos()), AULA.arquivo + ' - ' + (filtroTurma || 'todas as turmas')); };
+$('pdfTodos').onclick = function () { imprimir(grupos(), AULA.arquivo + ' - todas as turmas'); };
+
+/* ---------- mensagem ---------- */
+$('envMsg').onclick = function () { var t = $('msg').value.trim(); if (!t) return;
+  sala.enviar('todos', { k: 'msg', texto: t.slice(0, 600) }).then(function (n) { $('msg').value = n ? '' : t; if (!n) alert('Sem conexão. Tente de novo.'); }); };
+
+/* ---------- chaves (protege as respostas) ---------- */
+function caixaChaves() {
+  var b = $('boxChaves');
+  if (!chaves) {
+    b.innerHTML = '<h2>Proteger as respostas</h2><p class="peq" style="margin-top:0">Sem chave, outra pessoa que abrir este mesmo painel também consegue ver as respostas. Gere a chave uma vez e publique o arquivo <b>sala.json</b> nesta mesma pasta do GitHub. Depois disso, só o navegador que tem a chave lê as respostas.</p>' +
+      '<div class="lin"><button id="gerar">Gerar chave e baixar sala.json</button><button class="s" id="mImp">Já tenho a chave de outro computador</button></div>' +
+      '<div id="impBox" style="display:none;margin-top:8px"><textarea id="impTxt" placeholder="Cole aqui a chave copiada do outro computador"></textarea><button id="impOk" style="margin-top:6px">Usar esta chave</button></div>';
+    $('gerar').onclick = function () { SQMural.gerarChaves().then(function (c) { ls(KC, JSON.stringify(c)); baixar('sala.json', JSON.stringify(SQMural.publicaDe(c))); alert('Chave criada. Envie o arquivo sala.json para esta mesma pasta do repositório.'); location.reload(); }); };
+    $('mImp').onclick = function () { $('impBox').style.display = ''; };
+    $('impOk').onclick = function () { var c = SQMural.importarChaves($('impTxt').value); if (!c) { alert('Chave inválida.'); return; } ls(KC, JSON.stringify(c)); location.reload(); };
+    return;
+  }
+  b.innerHTML = '<h2>Proteger as respostas</h2><p class="peq" id="stChave" style="margin-top:0">Chave guardada neste navegador. Verificando o sala.json publicado...</p>' +
+    '<div class="lin"><button class="s" id="rebaixar">Baixar sala.json de novo</button><button class="s" id="copiar">Copiar chave (para usar em outro computador)</button></div>';
+  $('rebaixar').onclick = function () { baixar('sala.json', JSON.stringify(SQMural.publicaDe(chaves))); };
+  $('copiar').onclick = function () { var t = SQMural.exportarChaves(chaves);
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { alert('Chave copiada. Guarde em lugar seguro: quem tiver esta chave lê as respostas.'); }, function () { prompt('Copie a chave:', t); }); };
+  fetch('sala.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    var p = SQMural.publicaDe(chaves), st = $('stChave');
+    if (!j) st.textContent = 'Chave guardada neste navegador, mas o sala.json ainda não está publicado nesta pasta. Enquanto isso, as respostas chegam sem a proteção extra.';
+    else if (j.enc === p.enc && j.ass === p.ass) { sala.estrito = true; st.textContent = 'Respostas protegidas: o sala.json publicado é deste painel.'; }
+    else st.textContent = 'Atenção: o sala.json publicado não combina com a chave deste navegador. Os estudantes não vão conseguir enviar para cá. Use a chave do computador que gerou o sala.json ou publique este de novo.';
+  }).catch(function () {});
+}
+caixaChaves();
+
+/* ---------- cópia ---------- */
+$('bkp').onclick = function () { baixar('respostas-aula13-2e3series-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(D)); };
+$('imp').onclick = function () { $('impArq').click(); };
+$('impArq').onchange = function () { var f = this.files[0]; if (!f) return; var r = new FileReader();
+  r.onload = function () { try { var o = migrar(JSON.parse(r.result)); if (!o) throw 0;
+    Object.keys(o.est).forEach(function (k) { var a = o.est[k], b = D.est[k];
+      if (!b) { D.est[k] = a; return; }
+      Object.keys(a.resp).forEach(function (q) { if (!b.resp[q] || a.resp[q].t > b.resp[q].t) b.resp[q] = a.resp[q]; });
+      if (a.fim > b.fim) b.fim = a.fim; Object.keys(a.cids || {}).forEach(function (c) { b.cids[c] = 1; }); });
+    Object.keys(o.vistos).forEach(function (k) { D.vistos[k] = o.vistos[k]; });
+    salvar(); desenhar(); } catch (e) { alert('Arquivo inválido.'); } }; r.readAsText(f); this.value = ''; };
+$('limpar').onclick = function () { if (!confirm('Apagar todas as respostas guardadas neste painel? Baixe uma cópia antes, se precisar.')) return; D = { v: 2, est: {}, disp: {}, vistos: {} }; salvar(); desenhar(); };
+
+/* ---------- link e QR code para os estudantes ---------- */
+var LINK = new URL('./', location.href).href + (H.s ? '#s=' + encodeURIComponent(H.s) : '');
+function desenharQr(cv, px, legenda) {
+  var q = window.QRGerar(LINK), m = 4, lado = (q.n + 2 * m) * px, extra = legenda ? Math.round(px * 7) : 0;
+  cv.width = lado; cv.height = lado + extra;
+  var c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); c.fillStyle = '#000';
+  for (var r = 0; r < q.n; r++) for (var k = 0; k < q.n; k++) if (q.escuro(r, k)) c.fillRect((k + m) * px, (r + m) * px, px, px);
+  if (legenda) { var f = Math.round(px * 3); c.textAlign = 'center';
+    do { c.font = 'bold ' + f + 'px Arial, sans-serif'; f--; } while (f > 8 && c.measureText(legenda).width > lado - 2 * px);
+    c.fillText(legenda, lado / 2, lado + Math.round(px * 2.5)); }
+}
+var LEG = 'Filosofia · 2ª e 3ª séries · Aula 13';
+$('url').textContent = LINK; $('urlG').textContent = LINK;
+if (window.QRGerar) { desenharQr($('qr'), 10, LEG); desenharQr($('qrG'), 20, ''); }
+function stQr(t) { $('stQr').textContent = t; clearTimeout(stQr.t); stQr.t = setTimeout(function () { $('stQr').textContent = ''; }, 5000); }
+function imagemQr() { return new Promise(function (ok) { $('qr').toBlob(ok, 'image/png'); }); }
+$('copQr').onclick = function () {
+  if (!navigator.clipboard || !window.ClipboardItem) { $('baixQr').click(); stQr('Este navegador não copia imagens; a imagem foi baixada.'); return; }
+  navigator.clipboard.write([new ClipboardItem({ 'image/png': imagemQr() })]).then(function () { stQr('QR code copiado. Cole (Ctrl+V) no WhatsApp, no Classroom ou onde quiser.'); },
+    function () { $('baixQr').click(); stQr('Não consegui copiar; a imagem foi baixada.'); });
+};
+$('copUrl').onclick = function () {
+  (navigator.clipboard ? navigator.clipboard.writeText(LINK) : Promise.reject()).then(function () { stQr('Link copiado.'); }, function () { prompt('Copie o link:', LINK); });
+};
+$('baixQr').onclick = function () { imagemQr().then(function (b) { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'QR - Aula 13 - 2a e 3a series.png'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }); };
+$('ampliar').onclick = $('qr').onclick = function () { $('grande').style.display = 'flex'; };
+$('grande').onclick = function () { this.style.display = 'none'; };
+
+/* tela cheia só pela tecla F */
+document.addEventListener('keydown', function (e) {
+  if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {});
+  }
+  if (e.key === 'Escape') { $('ver').style.display = 'none'; $('grande').style.display = 'none'; }
+});
+desenhar();
+})();
+</script>
+</body>
+</html>

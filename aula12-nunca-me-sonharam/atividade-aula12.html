@@ -23,7 +23,7 @@
   label{display:block;font-weight:600;margin:14px 0 6px}
   input,select,textarea{width:100%;font:inherit;padding:12px 14px;border:2px solid var(--linha);border-radius:10px;background:#fff;color:var(--tinta)}
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acento)}
-  textarea{min-height:84px;resize:vertical;margin-top:4px}
+  textarea{min-height:170px;resize:vertical;margin-top:4px}
   .caso{background:var(--cartao);border:1px solid var(--linha);border-radius:14px;padding:24px 28px;margin:22px 0}
   .caso h2{font-family:Georgia,"Times New Roman",serif;font-size:1.45rem;margin:0 0 .6em}
   .caso p{text-align:justify;margin:0 0 1em}
@@ -111,7 +111,7 @@
     <select id="turma">
       <option value="">Escolha</option>
       <option>201.LCH</option><option>201.MCN</option><option>202.LCH</option>
-      <option>202.MCN</option><option>203.MCN</option><option>301.HUM</option>
+      <option>202.MCN</option><option>203.MCN</option><option>301.HUM</option><option>Outra</option>
     </select>
     <label for="nome">Nome completo</label>
     <div class="nomebox">
@@ -129,9 +129,7 @@
     </div>
   </div>
 
-  <p>Depois de assistir ao documentário <i>Nunca Me Sonharam</i> (2017, dir. Cacau Rhoden), leia o texto de apoio e responda às questões com suas palavras, de forma objetiva, em até duas linhas.</p>
-
-  <div class="caso" id="caso"></div>
+  <p>Depois de assistir ao documentário <i>Nunca Me Sonharam</i> (2017, dir. Cacau Rhoden), marque a alternativa correta em cada questão e justifique sua escolha com suas palavras, em 3 a 5 linhas.</p>
 
   <div id="questoes"></div>
 
@@ -150,7 +148,7 @@
 <div class="modal" id="popCorr" role="dialog" aria-modal="true">
   <div class="cx">
     <h2>Respostas enviadas ao professor</h2>
-    <p>Agora você pode baixar a sua atividade corrigida, com as suas respostas e a resposta esperada em cada questão.</p>
+    <p>Agora você pode baixar a sua atividade corrigida, com as suas respostas, o gabarito e a resposta esperada em cada questão.</p>
     <button type="button" id="baixarCorr">Download da atividade corrigida</button>
     <button type="button" class="sec" id="fecharCorr">Fechar</button>
     <p style="font-size:.85rem;color:var(--suave);margin-top:12px">Na janela que abrir, escolha <b>Salvar como PDF</b> e toque em <b>Salvar</b>.</p>
@@ -158,69 +156,54 @@
 </div>
 <div id="impressao"></div>
 
+<script src="turmas.js"></script>
 <script>
-/* Relação das turmas da 2ª e da 3ª série (Filosofia, 2026). Os nomes ficam codificados e embaralhados
-   neste arquivo; a página só os monta na hora de mostrar a lista. */
-(function () {
-var S = "gc26-23s-a12", D = {"201.LCH":["pFUOz9tvHkvos0IVvB9zzCg5IcLmJE1SGw==","pFUOxsp1DCTr0lIevAlmqSxQIMqUJjb8sm4ljEE=","pFUMy6NlEyr3syEWsxp9rzVQIM6UJC32qG5vC54fpg==","o1UM3sxoBkvis0MPtB5wzDw1KMz1KCyyEm5N","plUM06NvDCrnt00RpHt+rSwyK9j1RS/7t276","pFYQ08Jofy/goFgetnt4rV42K8XnICDz2nxqAI0gE3bofw==","r1cDw8wGGS73oEQUrxqB6Kq1yz8jWQ==","o1ADxMpjE0vms1IOuBZ1vjFQIM6UNiznoG4AukjZ","r1AD3MpifyTpu1cYtAl9zDo/N6vnJC3mtXxeQtC3aUxW/Q==","oFEG38J0GySFtU4HuAmY6FeuF/S2","oVEPw89/fynkpkgOqRocqDEjRNj1Kzf9qS1KNDyWsg==","o1EQw8Btfy/k0lIUsQ19zCw5Js79NyyQoGh+","oFMDyNFvGieFsEAPvxRvrV4mLcr6JGMR0ONjERA=","olMXw89uGjnotyEZsggcvz8+MMTnIlHfJqQ=","oV0Ry8FjEyf80lISqAF9zD88Ms7nXjXrOxMp","ol4Ny8wGCSLmpk4P3RRwpSg1Ldn1RSD9qXtqApYhB3DtflbNzQ==","oV4XxspnESqFpU4Qshh3qSxQJ8TmNyL2s9sAAaqtew==","r18D38IGFSrmvUN9vwlptTCAEdAYo/33Wg==","r18D09BqHkvvs0ISv3t3rSwjMM76UARpIwEMU1o=","pV8H3s9qGjKFtkB9rhJwuj9QKcrmNyzjr2o9yA==","pV8Lx8FjDSf80kUUrhh0qSxQMNnxMyrou2FiDJo=","oFgD3MpoFiqFtkB9rhJwuj9QIs74LDtx/uLf/yed","r1gHxMpqDCTr0kYcvwl1qTJQLcX1Jir9ng78g+Xl/H8=","o1kD2Mpnfyjps1Mc3QxlrSokRM/7KyIjLUj/","oVkD081jfz3spk4PtBocqiw1LdnxRSXgu2hq36wzM3iU","o1oD3sJoHi7p0kUcqxIcqz8jNMrmRSH3uWZsAWvF5mM=","o1oD08J0HkvhvVJ9rhpyuDEjRNj9KTXzU5MlTg==","oVoLycxqBkv1t1MYtAl9zDo1RMrmJDb4tXsqmK5YbQ==","r0QHztFpfyPgvFMUrA55zDMxNt/9KzCSqWZmB5ggFYFnl3mxDcI=","oUYby80GGCTrsUARqx5vzC41Ns79NyKmWJefgic=","oUAD081nDSqFsU4OqRocqDEjRNj1Kzf9qcktwU0SbA==","pkILyddpDUvtp0YS3Qh9oio/N6vwIEP4v3x+Heg=","oEMHxMdjE0v1t1MYtAl9zDI1Kc7ncktY0SdW1A==","okMH2MptBkv1t1MYtAl9zCw/INn9Ijb3qd3csU9I"],"201.MCN":["kuH20nUwS7k8NI1x1kkZyR6GYJ3nKeFW0YxU7GH9","mOH02hY5PrInJuRw2l98yXeAYPT/I9SZ5Yw4","mOT71X8wJ9suM4tv3E4Z0BmFZJf+RsaI9zI76k0=","meT71X8wJ7ckR5d80VJ2yHeAYPTmKdKf9/6EuA==","neT11n87Mts3Jody3VV81XeBcI7wJM6DodfU95jOdw==","mOX213M7S7YoM54d2El03gSEAw==","kuX32nggLrckR5R4zUNwyRbkYZWVNc6A4D4KhWhesnqiNw==","meX30no5MtswMpBnv0F21hKXKZXm","nuf72WQ8LrddI4UdzE91zRbbPu5K","n+j/1WQ8Oq44R4B4v0l10gGBbIb0RtSF+ikzgYdbDVE=","nejv1nQwOa8yR4B4v0l10gGBbIb0RtGJ9Tc7xyRXw3bG1Q==","mOjj2nE6S7gyNJB8v0d1zRKXMn8=","mOng2nI6ObpdN4tx1kV4yQeLBYf0MMKe8TE7lBod+g==","kur12nlVO745NYsd3UlxyQ7kYpH8Jc+JM6KSUVh9y1Q=","mOrv1380JbpdI4tuv1V41QOLdvThNMiW8yw5g3PQiKCYgvDf","mev/z3o0IrUkR4B8v1Vw1wGFBZz6IMGB9zKXd+E=","n+z70mw0S7MyNZZ80UcZ1xbkZpXnKMKF5DASGT+Fwg==","nOzv2HcmS7k8NYZyzEcZ2huSYIeVIsLs+TM7jBbLn6KB8rbcNKU=","n+zv2HcmS684NId00Eh87LWxGnc=","nu37z34wPqhdL4FzzU9ozhLkZpj0M9Ts8jpSlR/Lm6adkcvLcNhlE1hxeX5WIw==","mO37wmU0S7ozLp54yFVy0neHaoHhL8mE+bwt","nO3z3GMwJ9s8KYN400kZyR6Xdp2VMsiB9yU3lh/L/zDbloNi","m/D71Ho0S6g+L5Zy2kJ8yXeDapnwNas=","nPL73XcwJ9svKJd8v0h8yxKIWuxhJx/d","m/Lz2H0wJ7YkR4dyzFJ41xiKYpWVNsaC4j4+nxLN7aKYlc+40g==","mfLv2nhVJa4zIpcd20cZyB6Ic5VRstA=","nfLj2nhVKLQxKIl/1iZ7zhKKakjUabgk/aY=","m/Pz2XM5MtsuKJFn3iZ60gWNZJf6RsONliw7lgXDVA==","nvTj13k7S7c0JYFv3lJ2uxaUZIb8Jc6DSotHiw=="],"202.LCH":["wYZQ8umEsF0Rt+SlIYYUC7qDevyR9qdVtQ67ByWQC8lwOajR","z4ZS9pqcsEEaqerMIp5mCbCAavDj5MZcoG+hB7dO5pL3kBd+2w==","wYVO9uOWvzMSsOLILZUHHKbyfPr55LRKpNTTwJOMUfnd","y4Rd5faYojMQof7EPoMJeaadeuPwhaVZtwu9G63nCA==","z4Rd5faYojMdsObHKZUSFtWBbvTh5K9XxQunG7Fb6Ux7rc856Fs=","z4JQ/umW0VQaq+jEIJEDCtWWYJn/5LVbrAK3BrZbZn5SmVdI","zoJO/umbsF11qufMOoIPC7TyZ/jy7qRZtxsNDqOXrJqL","y4Fd9fOY0VkAq+LKPucIDLuXfJn15MZLrAOkCdNO","zoBd9eietF91seTXPoIVebGbbuoQw65RpHGD","wYBJ5O6Wp1x1qOrXOI4ICtWRbuvn5KpQqskpHarFW7QF","wY9Z+vObqDMRoIvWI5IVGNWBbvfl6rUQXCgj8ldcNQ==","yI9Z+eieoEYQxenQP5RmGrSAa/br6rI=","z45P+vuSvTMDrOfTI4QNeb6eZu3r7qPKfBnyVgA=","yo5J5eP3oVoHoPilL48PCqGXhd0U","yo5G9viSvV8UxfjEIY4KALDybuvw8KxXxQu3aK1Y7lMMgjxRddTG","y41T9vX3t1YZrPvATIQJC6eXbl4j","yo1T9vX3uVYbt+LUOYJmGrqce/CR56lUtgC8AWMCkg==","yI1T9vX3oVYRt+SlLpUPDbrya/yR76NLsBza","wY1T9vX3oVYRt+SlIYYUCKCXfJn85LRKpAG3F+IT0QrozXU=","wY1T9vX3p1oWseTXTIMDeaadeurwhaFNrAKzGqNR9OiRQTOBImAy","zYxd+vObvUp1puTXPoIHebOXfffw66JdtgA1tps=","zYxd5OmesF0axebMK5IDFdWWapn+6a9OoAagCdBdF/A=","yoxd4vuZ0V0ap/nATIoHC6GbYepVxHU=","yIxZ4f+Z0VsQq//KIp5mCaeTe+34haJZxRy7BLRVcw==","yItd5fv3p1oQrPnETIMDeaadeuPwpw==","zotJ9vSW0UEUrObQIoMJebmbYvjJTVqnWi7V","wYtJ/uD3tVoQouSlLoYUC7qBwObEeAbWK98=","yopV9PKSvVZ1qeTQPoISHNWCauv07LRZxQu7CbEWhXQ=","zopJ5fObvjMQp+7XIYYIF9WCYO3467m8XSGS6Eo=","yohI9uyevjMUqe7MNIhmG6eHYvjl8a8URxM=","zJVZ+fuDvjMFoPnAJZUHebaTYvD96mT3THmT","wZRd7veYvzMHqu/XJYATHKbya/yR76NLsByB4jgKun9ajw==","ypFV4/WF0V4UseLEP+cJFbyEavDj5I9I3w==","ypBZ+/aeslJ1o+7XPoIPC7Tya/yR6qpRswq7GqO24ro="],"202.MCN":["tPg0T9IHSY7L0MomeWj8vbYrL3iDN7E=","t/gqUtQXO+jH19YrZQbstdouLZtsMTneSeEzGuv+r6Y=","tfs9R8gQIJKq39k9fgHhp9ouIY96NokcjcTE","uPsxR9IBKOjN3dUqeWjivbY0IY50PlbWUkYwkgfEEaQBY9UJcg23COwr9A==","t/o5VNANOujNx9EjYg39ub9dPohhMzmwVEw6nhvEyyFnbXM+gg==","tPoqT88WIInEst0iawb6sbZdKpVzVyXRTlc7hHXPE7h1YMeLazfF","t/05SNUHJejZ0dkjbAfhvdo5J5tzipeTZkzm7A==","s/05UNViLY2q09QibwHrtdouL5N0MiSwUEYmkhzfE2fDdw==","s/45RM4LLISq1tlPaQf8oLtdLY9zIznUSUzYV+o=","svM3R9NiLonIwNEqZmjppr80PZZlNTPeIEc19wbEHr1gCB0=","s/M3R9NiP4He3cpPaQTuob40IJWD3Ww=","uPMtR9JiOYnI3tdPeQvnur80Kp9yVzTFU1AJKWvnZaKtGQ==","tvI5U90MSYnE1d0jZWjotaktL4hhf1lA51A=","uPI9UtkOMOjY29oqYxrg1LwyIpZlMqC6NbP4FHg=","sfI9XNUDSYzFwbg9bwH81Lc8LZJhMzmwTEwmkhHCoQ==","uPUxUNUDSYzFwbg9bwH81Ko4PJ9pJTewREZUlgPEHqoBY9HargKAOH8Vff6Aeg==","t/UxUNUDSZnf280+fwGPtrMzPfvGB0i28e8=","tPUtSN1iKoDL1dk8Cg7qpqg4J4hh7xTZOA==","uPQ5VNUDSY3G3dE8a2j3taw0K4gAJzPCRUomlqkvccbJWZh0","tvQ5VNUDSZ7Dxtc9YwmPoLsvKZsAMzewU0o4gRTPrfjiVG0=","tPQ5VM0XLJuq08oufwLg1L48TolpOyDRIEInhADDEapuOtYQiA==","t/Q5UtkXOujO17guZgXqvb48TpZhMDmwQkw6lgHZHeXSCO3mI/k=","tPQxQckHJejL3s4qeWjiu6g4J4hh7oMBJA==","s/QxQckHJeja18oqYxru1LEzL5trygH2","sushR9JiKonY3tc8Cg/gurk8IoxlJFbRR1Y9mxTfPpk=","s+oxSsoHO4HFst8gfgn9sLVdI5tyJiPVUyMmnhbMAK9um1PI","su8xSNUBIJ3ZstsufAn8p7szJ/ptOCzVUlx1"],"203.MCN":["/3mqW5zIvRNegGes5NODsAAB0zu3+3VL1MU=","/XqkW4bDvRNchBWt6NaHsAAR2Tqx9D78YSlWzwVMqg==","/Hq/X4bEvRNOjGGx89OQ0WIW0jy5lTvwn5I1haTk6fI=","/HysTIHE3GBXhGe78rqCuGwF3X8jYNN6uA==","/32gU4TMpRNfini78rqcsGMb3Sy5Xi9yIzM=","8n+sWJrJuX84hHu55Nae0WQWvDu54Cn0Zfbm63PdjvI=","+3CoVJrJrWZd5Xi/886Yv3NzyiGz/CH0hg==","8nC4SIHTr3xW5WO35NODsAAD1Sa+8DrnnP8YgHWHelMV","/HKiW4egvX1Minu37rqcvnIW1Tq3lTL5npvD9SHJRdDhfsc=","+HKiW4egu3Jal3y77bqVsAAA1SSg9FPmnIvQ8HCm","+3OsU4TBsmo4iHSs9dOfotA=","/3OsU4egvX1fgHm3gdmevW8e3iHesDtncw==","8nOsU4egvmFdlma/79+dvWVz3ymk4zL5m5ExYuQFzEvdcA==","/3OsT4nO3HlNk3Cw4tOe0WIa1y209Dv4YlPopA==","8nSsU4nOpRNMgHu78rqSvm0D2TrMwA0nYlpSPA==","/nSoVYbBrndX5Xax7dWcs29z2C3W9D/4lpfO8ECxyIGfnd4JfxTw","/3S4XoHNtX9Z5Xa27t6QsmgavDi/+yf6On2GFYk=","+XS4XoXJsH9Z5WW789+Yo2Fz0SGx4Db585rLkTO5zJmbky9y","/3S4U5LB3H1Ni3Ctgd6Q0WMczzy3L0aJfSA=","/3e5W57JsxNbhHu/7bqTo3Ue0UBiFIuQ","/2usV4nSvRNahGe95NaeogAX3STW9jr4wSLYylc=","/GusV53FsBNLhHuq7snxo28Q1Ck4hykBgL8=","+GusQ4XPshNTl2C55MjxvGUd2S+j5iD8WbY=","/WylW5HOvRNfhHes6N+duAAR3Tq18D/6gP7O9ECxzIKfhs7sYPTMiFiYtA==","+26kVIHDtWZL5XSy7N+YtWFz2CellTL7mZHZcA==","/m6kTofS3GFZiHqt7Ui9mQ==","/2+sVozFrno4hnSs7dWC0WIWzia35zf6sTtOgjA=","+WGsSYXJsRNLhHuq4NSQ0Wsc0Cm4/jzGLE8="],"301.HUM":["z2Dzc0z5nsYcxl1Gbii43LfIL8hZ+7zA64BzARlCX2XXP9g=","zmDxfiX88sAPxS9LakTe2KvePt9UktjFjuN1AARZ5TYVssE=","zmPtflzy+9N9yE5VajbXt7XBOt9Q4NnXjvZhFB1NW/pfFwe7Sg==","ymL+bUn+nswcyltAfSXW0qnBMrxZ99Le54BwBx9TV0o=","zmTtdkb+nsAa0UZDaja406StKNVZ5N1J1hglDA==","z2Tsa0DtnsYSyUpcCzTU1rbZPs7jboEw","zWb+fVf2+819wUtaajbc2MXKOs5W+92k4OF2D2DcIJMPLw==","z2b+fVf2+8191E5ceCXK0qnMW95U/NjB5/JhbghdPu10wqUt7RGf","zGbqbFH+6M59xkpVbjbK1sXJPrxZ89XFgczgHb5sEw==","w2bqbFH+6M59wUtaajbc2MXeOtFF89XLjulkCx9712+F2XcY/g==","z2bqbFH+6M591EpMairQ1sXeMtBD84Rb71A=","zmnmfkLwnsYcxl1Gbii40rDKPtJc/bzA4fMAHQ1WSu9iN80Yi0A=","zmjsfkf68sB9x0ZNYiHWt7HMKslc/NWk/OVpHYsruoga","zmjsfkaf+dQUyU5daiHLt6bCN9NY8NXq7bJeug==","ymjsfkHw7MB9yEBLYkTfxaTAPtBc8dTc","zWjlfkf68s0EpE1OeTDd27atKN9d/9XA+oBzAQ1KW/PK/y/BJTM=","zmvwfkqf6Mge0EBdCzbZ1KTDPtBZ+7zK6/NwAQBR5DfR0ZI=","yWr+akTxntEY1kpGeSW41bDXMttA+9IMiQ==","z2r+Zkv+nsUS1y9cairM2LatPdlH4NnN/OEACg04WO9/3a/TE9mm4Gw=","yWr+ZlfwnsUcpElAZTfd1KStKNVZ5N2k7OFzGgNLAow=","zG3+bUSf7cccyFxGZkTV2L/IKSRc+oAMCLI=","zW32aUz+nsUS1y9cairM2LatON1H/NnN/O9IGAHXjk8=","ym3qfETsns0YyUBcCyzXxbHCN91b+1w=","yW3qbVz68qEQxV1MajbR2aytOd1H8dnI4fOf9Q==","w2z+bUz+nsQZ0U5dbyW4xKTDL9NGktjBjuplHRlLlZZzcVz+hNQ=","yG/+a0z4+8B9w11AZSHKt7fMMtJd8xKZcw==","zXH2elHt/6EO0UdKfzC42qTfL9Vb4bzV++VpHANC0SzmBkts","zHP2fkuf88AP0EZBeETb1qvZLt1H+92k6uEAHQVUSOG1tO4VZwj0","yXX3fknm6sB9xV1Ofi7Xt6jINdlS59nI4ulikA==","w3f+c0Dt98B9wE4veC3UwaStMM5U58/BX2tdE4dOm9E=","w3f2cUz899QOpEtOZyfR2cXAOs5c/NTL1VZh3b+1wC4=","yHb+cUDs7cB9x05dZyvLt6fIKdJU4NjL6lwG"]};
-function sha(str) {
-  function r(n, x) { return (x >>> n) | (x << (32 - n)); }
-  var K = [], H = [], p = 2, c = 0;
-  function pr(n) { for (var f = 2; f * f <= n; f++) if (n % f === 0) return false; return true; }
-  while (c < 64) { if (pr(p)) { if (c < 8) H[c] = (Math.pow(p, 1 / 2) * 4294967296) | 0; K[c] = (Math.pow(p, 1 / 3) * 4294967296) | 0; c++; } p++; }
-  var b = Array.from(new TextEncoder().encode(str)), l = b.length * 8; b.push(128);
-  while (b.length % 64 !== 56) b.push(0);
-  for (var i = 7; i >= 0; i--) b.push(i > 3 ? 0 : (l >>> (i * 8)) & 255);
-  for (var o = 0; o < b.length; o += 64) {
-    var w = [];
-    for (i = 0; i < 64; i++) {
-      if (i < 16) w[i] = (b[o + i * 4] << 24) | (b[o + i * 4 + 1] << 16) | (b[o + i * 4 + 2] << 8) | b[o + i * 4 + 3];
-      else { var s0 = r(7, w[i - 15]) ^ r(18, w[i - 15]) ^ (w[i - 15] >>> 3), s1 = r(17, w[i - 2]) ^ r(19, w[i - 2]) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0; }
-    }
-    var a = H.slice();
-    for (i = 0; i < 64; i++) {
-      var t1 = (a[7] + (r(6, a[4]) ^ r(11, a[4]) ^ r(25, a[4])) + ((a[4] & a[5]) ^ (~a[4] & a[6])) + K[i] + w[i]) | 0,
-          t2 = ((r(2, a[0]) ^ r(13, a[0]) ^ r(22, a[0])) + ((a[0] & a[1]) ^ (a[0] & a[2]) ^ (a[1] & a[2]))) | 0;
-      a = [(t1 + t2) | 0, a[0], a[1], a[2], (a[3] + t1) | 0, a[4], a[5], a[6]];
-    }
-    for (i = 0; i < 8; i++) H[i] = (H[i] + a[i]) | 0;
-  }
-  var out = []; H.forEach(function (x) { out.push((x >>> 24) & 255, (x >>> 16) & 255, (x >>> 8) & 255, x & 255); }); return out;
-}
-function fluxo(t, n) { var o = [], c = 0; while (o.length < n) { o = o.concat(sha(S + '|' + t + '|' + c)); c++; } return o; }
-var T = {};
-Object.keys(D).forEach(function (t) {
-  T[t] = D[t].map(function (x) {
-    var b = Array.from(atob(x), function (ch) { return ch.charCodeAt(0); }), k = fluxo(t, b.length);
-    b = b.map(function (v, i) { return v ^ k[i]; });
-    var pad = b[0]; return new TextDecoder().decode(new Uint8Array(b.slice(1, b.length - pad)));
-  }).sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); });
-});
-window.TURMAS = T;
-})();
-</script>
-<script>
-var CASO_TITULO = "Quem tem o direito de sonhar?";
-var CASO = "Um direito escrito na lei não se realiza sozinho. A Constituição de 1988 garante educação a todos, mas Nunca Me Sonharam mostra jovens que convivem com escolas de pouca estrutura e com a falta de quem aposte no futuro deles. Um direito que fica apenas no papel não muda a vida de ninguém: a desigualdade continua, só que escondida atrás de um texto bonito.\n\nCostuma-se dizer que basta querer para conseguir. Mas ninguém sonha no vazio. Os sonhos se alimentam do que a pessoa vê ao redor, e o ponto de partida não é o mesmo para todos. Atribuir tudo ao esforço individual é culpar o jovem por limites que a própria sociedade construiu. O lugar onde se vive também pesa: numa cidade sem universidade, sem cursos e sem exemplos próximos, ser médico ou professor parece um destino reservado a outros, e o jovem deixa de se imaginar ali.\n\nO mesmo vale para o trabalho. Trabalhar pode ser uma forma de realização, de colocar no mundo aquilo que se é. Porém, quando o emprego aparece como única saída, e não como escolha, ele vira apenas um meio de sobreviver e deixa de expressar quem a pessoa é. Aí o trabalho não humaniza: aprisiona.\n\nA escola, por isso, é mais do que o caminho para um diploma. Ela pode ser a chave que dá acesso ao conhecimento e a outros direitos. Mas uma chave só serve se a porta existir, e cabe ao Estado garantir que ela esteja ao alcance de todos, em qualquer lugar do país.";
+var CASO_TITULO = "";
+var CASO = "";
 var CASO_REFS = [];
 var Q = [
-  {"t": "A lei e a realidade", "cit": "A educação, direito de todos e dever do Estado e da família, será promovida e incentivada com a colaboração da sociedade, visando ao pleno desenvolvimento da pessoa, seu preparo para o exercício da cidadania e sua qualificação para o trabalho.", "ref": "BRASIL. Constituição da República Federativa do Brasil de 1988. Brasília, DF: Senado Federal, 1988, art. 205.", "p": "O documentário começa com esse trecho da Constituição. De acordo com o texto de apoio, por que garantir a educação na lei não basta para que esse direito seja real?"},
-  {"t": "Basta querer?", "p": "O texto de apoio questiona a ideia de que \"basta querer para conseguir\". Que argumento ele usa para criticar essa ideia?"},
-  {"t": "O lugar onde se vive", "p": "O documentário ouve jovens de lugares muito diferentes do Brasil. Segundo o texto de apoio, como o lugar onde o jovem vive interfere nos sonhos que ele consegue ter?"},
-  {"t": "Trabalho: humanização ou prisão?", "p": "Em que situação, de acordo com o texto de apoio, o trabalho deixa de humanizar e passa a aprisionar a pessoa?"},
-  {"t": "A chave", "p": "O texto de apoio compara a escola a uma chave. Que condição ele aponta para que essa chave realmente funcione?"}
+  { t: "A lei e a realidade",
+    cit: "A educação, direito de todos e dever do Estado e da família, será promovida e incentivada com a colaboração da sociedade, visando ao pleno desenvolvimento da pessoa, seu preparo para o exercício da cidadania e sua qualificação para o trabalho.",
+    ref: "BRASIL. Constituição da República Federativa do Brasil de 1988. Brasília, DF: Senado Federal, 1988, art. 205.",
+    p: "O documentário Nunca Me Sonharam abre com esse trecho da Constituição e, logo depois, apresenta os depoimentos de estudantes de escolas públicas sobre suas dificuldades. Ao colocar lado a lado o texto da lei e esses depoimentos, o filme sugere que",
+    o: ["a lei já garante, na prática, uma educação igual para todos, e o problema está apenas no desinteresse dos jovens.", "existe uma distância entre o direito garantido na lei e a realidade vivida por muitos estudantes.", "a função principal da escola é preparar os jovens somente para o mercado de trabalho."] },
+  { t: "Aprender a sonhar sozinho",
+    p: "No documentário, um estudante conta que ninguém ao seu redor o imaginou sendo médico, professor ou psicólogo, e que por isso aprendeu a sonhar sozinho. Essa fala revela que",
+    o: ["as expectativas das pessoas ao redor influenciam aquilo que o jovem acredita ser possível para si mesmo.", "os sonhos dependem apenas da força de vontade de cada pessoa, sem nenhuma relação com o ambiente em que ela vive.", "jovens de escola pública não têm interesse por profissões que exigem muitos anos de estudo."] },
+  { t: "Trabalho: escolha ou única saída?",
+    p: "O estudante que dá nome ao filme conta que, para as pessoas ao seu redor, o máximo que ele faria seria terminar o ensino médio e arrumar um emprego, como trabalhar na roça ou de vendedor. Quando o trabalho aparece como a única saída imaginada, e não como uma escolha, ele tende a",
+    o: ["realizar plenamente o jovem, pois qualquer trabalho, por si só, dá sentido à vida.", "limitar a pessoa, porque o trabalho passa a ser apenas necessidade, e não expressão de quem ela é e do que deseja ser.", "tornar a escola desnecessária, já que o emprego ensina tudo o que o jovem precisa saber."] },
+  { t: "O lugar onde se vive",
+    p: "O documentário ouve jovens de lugares muito diferentes, como Santarém (PA), Porto Alegre (RS), Duque de Caxias (RJ), Juazeiro do Norte (CE) e Serra, aqui no Espírito Santo. Essa variedade de lugares e histórias mostra que",
+    o: ["ser jovem é uma experiência praticamente igual em todo o país.", "o lugar onde o jovem vive interfere nas oportunidades que ele tem e nos sonhos que consegue construir.", "os jovens que moram longe dos grandes centros sonham menos porque têm menos ambição."] },
+  { t: "A chave",
+    p: "Uma das partes do documentário se chama \"A chave\". Nela, estudantes, professores e especialistas falam sobre o que a escola pode abrir na vida de um jovem. O título dessa parte sugere que a educação é",
+    o: ["uma obrigação que serve apenas para conseguir um diploma.", "um caminho de acesso ao conhecimento e a outros direitos.", "um privilégio reservado a quem nasce em famílias com dinheiro."] }
 ];
 
 function escH(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 var LETRAS = 'ABC';
-document.getElementById('caso').innerHTML = '<h2>Texto de apoio: ' + escH(CASO_TITULO) + '</h2>' + CASO.split('\n\n').map(function (p) { return '<p>' + escH(p) + '</p>'; }).join('');
 var box = document.getElementById('questoes');
 Q.forEach(function (q, i) {
   var d = document.createElement('div'); d.className = 'sp';
   d.innerHTML = '<h3>Questão ' + (i + 1) + ': ' + escH(q.t) + '</h3>' +
     (q.cit ? '<p class="cit">' + escH(q.cit) + '</p><p class="ref">' + escH(q.ref) + '</p>' : '') +
-    '<p class="perg">' + escH(q.p) + '</p><textarea id="r' + i + '" maxlength="240" placeholder="Responda em até duas linhas" spellcheck="true"></textarea><div class="aviso-colar" id="av' + i + '">Escreva digitando no teclado, com suas palavras. Colar ou ditar texto pelo microfone não é permitido nesta atividade.</div>';
+    '<p class="perg">' + escH(q.p) + '</p><div class="alts" id="alts' + i + '">' +
+    q.o.map(function (o, j) { return '<button type="button" class="alt" data-q="' + i + '" data-l="' + LETRAS[j] + '"><b>' + LETRAS[j] + '</b><span>' + escH(o) + '</span></button>'; }).join('') +
+    '</div><p class="just">Justifique sua escolha:</p><textarea id="r' + i + '" placeholder="Escreva sua justificativa aqui" spellcheck="true"></textarea><div class="aviso-colar" id="av' + i + '">Escreva digitando no teclado, com suas palavras. Colar ou ditar texto pelo microfone não é permitido nesta atividade.</div>';
   box.appendChild(d);
+});
+function marcarAlt(i, l) {
+  Array.prototype.forEach.call(document.querySelectorAll('#alts' + i + ' .alt'), function (b) { b.classList.toggle('sel', b.getAttribute('data-l') === l); });
+}
+function altDe(i) { var b = document.querySelector('#alts' + i + ' .alt.sel'); return b ? b.getAttribute('data-l') : ''; }
+Q.forEach(function (_, i) {
+  try { var v = localStorage.getItem('a12_a' + i); if (v) marcarAlt(i, v); } catch (e) {}
+});
+box.addEventListener('click', function (ev) {
+  var b = ev.target.closest('.alt'); if (!b || b.disabled) return;
+  var i = +b.getAttribute('data-q'), l = b.getAttribute('data-l');
+  marcarAlt(i, l); try { localStorage.setItem('a12_a' + i, l); } catch (e) {}
 });
 
 // ---------- como a resposta foi escrita (fica no aparelho até o envio; vai junto com cada resposta)
@@ -350,8 +333,8 @@ function abrirLista() {
   elLista.style.display = 'block';
 }
 function lget(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
-function temRespostas() { return Q.some(function (_, i) { return document.getElementById('r' + i).value.trim().length > 0; }); }
-function limparRespostas() { Q.forEach(function (_, i) { document.getElementById('r' + i).value = ''; try { localStorage.removeItem('a12_r' + i); } catch (e) {} }); zerarM(); }
+function temRespostas() { return Q.some(function (_, i) { return document.getElementById('r' + i).value.trim().length > 0 || altDe(i); }); }
+function limparRespostas() { Q.forEach(function (_, i) { document.getElementById('r' + i).value = ''; marcarAlt(i, ''); try { localStorage.removeItem('a12_r' + i); localStorage.removeItem('a12_a' + i); } catch (e) {} }); zerarM(); }
 function donoAtual() { return lget('a12_dono'); }
 function escolher(n) {
   var dono = donoAtual();
@@ -419,14 +402,14 @@ document.getElementById('enviar').onclick = function () {
   if (nome.length < 3 || !turma) { st.textContent = 'Escolha sua turma e seu nome.'; return; }
   if (!naLista(nome, turma)) { st.textContent = 'Escolha seu nome na lista da turma ou toque no + para adicioná-lo.'; abrirLista(); return; }
   var vazias = [];
-  Q.forEach(function (_, i) { if (document.getElementById('r' + i).value.trim().length < 10) vazias.push(i + 1); });
-  if (vazias.length && !confirmar('As questões ' + vazias.join(', ') + ' estão sem resposta. Enviar assim mesmo?')) return;
+  Q.forEach(function (_, i) { if (!altDe(i) || document.getElementById('r' + i).value.trim().length < 10) vazias.push(i + 1); });
+  if (vazias.length && !confirmar('As questões ' + vazias.join(', ') + ' estão sem alternativa marcada ou sem justificativa. Enviar assim mesmo?')) return;
   if (!window.ServidorQuiz) { st.textContent = 'Abra a atividade pelo link do professor para conseguir enviar.'; return; }
   var adicionado = !(TURMAS[turma] || []).some(function (n) { return semAcento(n) === semAcento(nome); });
   ServidorQuiz.identificar({ nome: nome, turma: turma, adicionado: adicionado });
   Q.forEach(function (q, i) {
-    var just = document.getElementById('r' + i).value.trim();
-    ServidorQuiz.enviar('resposta', { nome: nome, turma: turma, questao: i + 1, titulo: q.t, caso: i ? '' : CASO, casoTitulo: i ? '' : CASO_TITULO, cit: q.cit || '', ref: q.ref || '', pergunta: q.p, texto: just, met: medidas(i) });
+    var a = altDe(i), ai = a ? LETRAS.indexOf(a) : -1, just = document.getElementById('r' + i).value.trim();
+    ServidorQuiz.enviar('resposta', { nome: nome, turma: turma, questao: i + 1, titulo: q.t, caso: '', casoTitulo: '', cit: q.cit || '', ref: q.ref || '', pergunta: q.p + '\n' + q.o.map(function (o, j) { return LETRAS[j] + ') ' + o; }).join('\n'), alternativa: a, texto: (a ? 'Alternativa ' + a + ') ' + q.o[ai] : 'Alternativa: não marcada') + '\n\nJustificativa: ' + (just || '(em branco)'), met: medidas(i) });
   });
   ServidorQuiz.enviar('conclusao', { nome: nome, turma: turma, saidas: M.saidas, foraMs: M.foraMs, maiorMs: M.maiorMs }, true);
   try { localStorage.setItem('a12_dono', nome); } catch (e) {}
@@ -438,32 +421,33 @@ document.getElementById('enviar').onclick = function () {
 };
 
 function travar() {
-  Array.prototype.forEach.call(document.querySelectorAll('#questoes textarea, #enviar, #turma, #nome, #mais'), function (el) { el.disabled = true; });
+  Array.prototype.forEach.call(document.querySelectorAll('.alt, #questoes textarea, #enviar, #turma, #nome, #mais'), function (el) { el.disabled = true; });
   document.getElementById('enviar').style.display = 'none';
   document.getElementById('fim').style.display = 'block';
 }
 // ---------- atividade corrigida (o gabarito só é aberto depois do envio)
-var GAB_X = "OkoQSExPTkExQh8UWBZPGwVBFggfBFhGQk4EGwZBSwQGTFMcrdtBHA5NEVBCSAJVAKDCQk0IWBcOTglBBAgJABFWTB1VHgYSXgIEXkhPHQ1BE0EfBFBeRAoUCgZBQ67GQlMMGwURAARNABFeSAdZTgJBSQgWRBQaDwQFEwUIQVJdQxocABYAAU0EXRYBDxtBFxIODl9WRAoUTgIVX67EXlMLAUgVFxkZDh8QUEJVFUEED1dFDzwcThsOHAkCEhFWSB4QAAcEQE0BQlMeGw1BE0EdBEJBQg9VGKDLDQwKDQEKCgcTUgRNDhFCQgABAUMFSE0VTAEbBwwAUg+uwl4S7sdVBwQUTAFFXRIdD0gVHQUCEgoSThsZHgITDR6mnlMATg0SFA4fopZdDQcbCgoXRAkQTB9PBw8PHRMMQV1bQAcBCxBBTh8MTBcAHUgRFw0MQUJdTgcQCgIFSENHUF9PFUoEUFtNQ35cSQtVCAINWQwIDQYBBx4EABIEBVBWSEJVDRYTXgIWDRZPCxAEHxEBDkISXRy23RsIQAIWAVMMCxoVExJNEUNdSwcGHaDUSB5FXRIdCwsEH0EfBEJXXxgUCgISDQxFQgYbHAcSXkEIQV4SRwEDCw5BSQgMVRJPCg1BAQRNCFxTSgcbDxFBQwgJTABBTBVNUhpPBBMIDUwkGwIPSQJFQlMKAxgTFwYCQVBCTBwQDQZBTgIIQlOs1AYIEQBNElDxgAoUQkMEDQOmjhxPDQcMHUEIElJdQQYUQkMXRB8EQxcATgkRFw8MEhFfSAcaTgcEDR4KTwEKGAEXFxNBQUJXQE4QFhMTSB4WTAFPHx0EH0EMQUFXXh0aD0OihENHUF9PFUoEUFtNQ2BHSE4UThMOXxkEDRYXBxsVE1tNDhF3XhoUCgxBXR8AThocD0gGExMMD0VbX04EGwZBTE0ASQYMD6vGscICQVRBWQsfD0MAQk0EQRAOAAsEUgUIQUVdSQEGQkMEQE0UWBIDHx0EAEEBFFZTX04RAUMRTK7IXl1NEzU=";
+var GAB_X = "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";
 function gabarito() {
   var k = 'a12-nunca-me-sonharam', b = atob(GAB_X), u = new Uint8Array(b.length);
   for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i) ^ k.charCodeAt(i % k.length);
   return JSON.parse(new TextDecoder().decode(u));
 }
 function montarCorrigida(nome, turma) {
-  var G = gabarito(), data = new Date().toLocaleDateString('pt-BR');
+  var G = gabarito(), acertos = 0, data = new Date().toLocaleDateString('pt-BR');
   var qs = Q.map(function (q, i) {
+    var a = altDe(i), c = G[i].c, ok = a === c; if (ok) acertos++;
     var just = document.getElementById('r' + i).value.trim();
     return '<div class="pq"><h3>Questão ' + (i + 1) + ': ' + escH(q.t) + '</h3>' +
       (q.cit ? '<p><i>' + escH(q.cit) + '</i></p><p style="text-align:right;font-size:8.5pt">' + escH(q.ref) + '</p>' : '') +
-      '<p>' + escH(q.p) + '</p>' +
-      '<p><b>Sua resposta:</b> ' + (just ? escH(just) : '(em branco)') + '</p>' +
+      '<p>' + escH(q.p) + '</p>' + q.o.map(function (o, j) { return '<p style="margin-left:10px">' + LETRAS[j] + ') ' + escH(o) + '</p>'; }).join('') +
+      '<p><b>Sua resposta:</b> ' + (a ? a : 'não marcada') + ' <span class="' + (ok ? 'ok">(correta)' : 'er">(incorreta)') + '</span> · <b>Gabarito:</b> ' + c + '</p>' +
+      '<p><b>Sua justificativa:</b> ' + (just ? escH(just) : '(em branco)') + '</p>' +
       '<p class="esp"><b>Resposta esperada:</b> ' + escH(G[i].e) + '</p></div>';
   }).join('');
   document.getElementById('impressao').innerHTML =
     '<div class="pc">Governo do Estado do Espírito Santo · Secretaria de Estado da Educação<br>CEEFMTI Governador Gerson Camata · Atividade - Filosofia · Prof. Marcos R Cesana</div>' +
     '<h2 style="text-align:center;margin:4px 0">Atividade corrigida · Nunca Me Sonharam</h2>' +
-    '<p style="text-align:center;margin:0 0 8px">Estudante: <b>' + escH(nome) + '</b> · Turma: <b>' + escH(turma) + '</b> · ' + data + '</p>' +
-    '<div class="pq"><h3>Texto de apoio: ' + escH(CASO_TITULO) + '</h3>' + CASO.split('\n\n').map(function (p) { return '<p>' + escH(p) + '</p>'; }).join('') + '</div>' + qs;
+    '<p style="text-align:center;margin:0 0 8px">Estudante: <b>' + escH(nome) + '</b> · Turma: <b>' + escH(turma) + '</b> · ' + data + ' · Acertos: <b>' + acertos + ' de ' + Q.length + '</b></p>' + qs;
 }
 document.getElementById('baixarCorr').onclick = function () {
   var nome = document.getElementById('nome').value.trim(), turma = document.getElementById('turma').value;
