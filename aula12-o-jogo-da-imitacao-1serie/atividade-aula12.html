@@ -53,7 +53,6 @@
   .novo button{width:auto;margin:0;font-size:.95rem;padding:10px 16px}
   #outro button,#fim button{width:auto}
   #questoes textarea{min-height:0;height:auto;resize:none}
-  .cont{text-align:right;font-size:.8rem;color:var(--suave)}
   .just{font-weight:600;margin:14px 0 2px}
   .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80;align-items:center;justify-content:center;padding:20px}
   .modal .cx{background:#fff;border-radius:14px;max-width:460px;width:100%;padding:26px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35)}
@@ -124,7 +123,7 @@
     </div>
   </div>
 
-  <p>Leia o texto de apoio sobre o filme <i>O Jogo da Imitação</i> (2014, dir. Morten Tyldum) e responda a cada questão com suas palavras, em no máximo duas linhas. As respostas podem ser encontradas no texto.</p>
+  <p>Leia o texto de apoio sobre o filme <i>O Jogo da Imitação</i> (2014, dir. Morten Tyldum) e responda a cada questão com suas palavras. As respostas podem ser encontradas no texto.</p>
 
   <div id="questoes"></div>
 
@@ -190,7 +189,6 @@ var Q = [
 ];
 
 function escH(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-var MAX = 160;
 var box = document.getElementById('questoes');
 if (CASO) {
   var cs = document.createElement('div'); cs.className = 'caso';
@@ -202,11 +200,9 @@ Q.forEach(function (q, i) {
   var d = document.createElement('div'); d.className = 'sp';
   d.innerHTML = '<h3>Questão ' + (i + 1) + ': ' + escH(q.t) + '</h3>' +
     (q.cit ? '<p class="cit">' + escH(q.cit) + '</p><p class="ref">' + escH(q.ref) + '</p>' : '') +
-    '<p class="perg">' + escH(q.p) + '</p><textarea id="r' + i + '" rows="2" maxlength="' + MAX + '" placeholder="Escreva sua resposta (no máximo duas linhas)" spellcheck="true"></textarea><div class="cont" id="c' + i + '"></div><div class="aviso-colar" id="av' + i + '">Escreva digitando no teclado, com suas palavras. Colar ou ditar texto pelo microfone não é permitido nesta atividade.</div>';
+    '<p class="perg">' + escH(q.p) + '</p><textarea id="r' + i + '" rows="3" placeholder="Escreva sua resposta" spellcheck="true"></textarea><div class="aviso-colar" id="av' + i + '">Escreva digitando no teclado, com suas palavras. Colar ou ditar texto pelo microfone não é permitido nesta atividade.</div>';
   box.appendChild(d);
 });
-function contar(i) { var el = document.getElementById('r' + i); document.getElementById('c' + i).textContent = el.value.length + ' de ' + MAX + ' caracteres'; }
-box.addEventListener('input', function (ev) { var m = /^r(\d+)$/.exec(ev.target.id || ''); if (m) contar(+m[1]); });
 
 // ---------- como a resposta foi escrita (fica no aparelho até o envio; vai junto com cada resposta)
 // rascunhos da versão de múltipla escolha não passam para esta versão
@@ -342,7 +338,7 @@ function abrirLista() {
 }
 function lget(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
 function temRespostas() { return Q.some(function (_, i) { return document.getElementById('r' + i).value.trim().length > 0; }); }
-function limparRespostas() { Q.forEach(function (_, i) { document.getElementById('r' + i).value = ''; contar(i); try { localStorage.removeItem('a11_r' + i); localStorage.removeItem('a11_a' + i); } catch (e) {} }); zerarM(); }
+function limparRespostas() { Q.forEach(function (_, i) { document.getElementById('r' + i).value = ''; try { localStorage.removeItem('a11_r' + i); localStorage.removeItem('a11_a' + i); } catch (e) {} }); zerarM(); }
 function donoAtual() { return lget('a11_dono'); }
 function escolher(n) {
   var dono = donoAtual();
@@ -464,7 +460,6 @@ document.getElementById('baixarCorr').onclick = function () {
 };
 document.getElementById('denovoCorr').onclick = function () { document.getElementById('baixarCorr').onclick(); };
 document.getElementById('fecharCorr').onclick = function () { document.getElementById('popCorr').style.display = 'none'; };
-Q.forEach(function (_, i) { contar(i); });
 if (lget('a11_enviado') && lget('a11_enviado') === donoAtual()) travar();
 
 </script>
