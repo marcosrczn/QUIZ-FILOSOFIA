@@ -104,9 +104,9 @@
     var feito = false;
     function fim(m) { if (feito) return; feito = true; cb(m || null); }
     esperando = { tipo: tipoResposta, cb: fim };
-    var tentar = function () {
+    var tentar = function () { // repete até responder: um aviso pode se perder num dos murais
       if (feito) return;
-      if (sala && sala.conectados()) { obj.cid = CID; sala.enviar('env', obj); } else setTimeout(tentar, 400);
+      if (sala && sala.conectados()) { obj.cid = CID; obj.mid = ''; sala.enviar('env', obj); setTimeout(tentar, 2000); } else setTimeout(tentar, 400);
     };
     tentar();
     setTimeout(function () { if (!feito) { esperando = null; fim(null); } }, ms);
