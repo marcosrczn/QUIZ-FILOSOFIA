@@ -148,6 +148,10 @@
     '.pilula{position:fixed;left:12px;bottom:12px;display:flex;gap:10px;align-items:center;background:#1E2A26;color:#F3EFE6;' +
     'font:14px/1.3 "Segoe UI","Roboto",system-ui,sans-serif;padding:7px 8px 7px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:.92}' +
     '.pilula button{margin:0;width:auto;font-size:13px;padding:5px 12px;border-radius:999px;background:#F3EFE6;color:#1E2A26}' +
+    '.msg{position:fixed;left:50%;top:16px;transform:translateX(-50%);width:min(640px,calc(100vw - 32px));background:#1E2A26;color:#F3EFE6;' +
+    'font:18px/1.45 "Segoe UI","Roboto",system-ui,sans-serif;padding:16px 20px;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.35)}' +
+    '.msg b{display:block;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#CDB77A}.msg p{margin:6px 0 0;white-space:pre-wrap}' +
+    '.msg button{margin-top:12px;width:auto;padding:7px 22px;font-size:16px;background:#F3EFE6;color:#1E2A26}' +
     '.aviso{position:fixed;left:0;right:0;top:0;background:#8A3B12;color:#fff;font:600 16px/1.4 "Segoe UI",system-ui,sans-serif;padding:10px 16px;text-align:center}' +
     '@media (prefers-color-scheme:dark){.fundo{background:#151B19;color:#E9E4D8}.card{background:#1E2622;border-color:#34403A}h1{color:#E9E4D8}' +
     'select,input{background:#151B19;color:#E9E4D8;border-color:#46544D}.info{color:#B5B0A2}.sel{color:#CDB77A}}';
@@ -277,20 +281,43 @@
     mandarEscrita(x);
   }, true);
 
+  var saiuEm = 0;
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'hidden') por('e|' + rnd(6), { t: 'e', tipo: 'saiu_da_aba', dados: null });
+    if (document.visibilityState === 'hidden') { saiuEm = Date.now(); por('e|' + rnd(6), { t: 'e', tipo: 'saiu_da_aba', dados: null }); }
+    else if (saiuEm) { por('e|' + rnd(6), { t: 'e', tipo: 'voltou', dados: { ms: Date.now() - saiuEm } }); saiuEm = 0; }
+    batida();
   });
+
+  // ------------------------------------------------------------ presença e mensagens do professor
+  function batida() {
+    if (ID && sala && sala.conectados()) sala.enviar('env', { tipo: 'hb', cid: CID, quiz: QUIZ, turma: ID.turma, nome: ID.nome,
+      vis: document.visibilityState === 'hidden' ? 'oculta' : 'visivel' });
+  }
+  setInterval(batida, 20000);
+  function mensagem(m) {
+    if (!m || m.tipo !== 'msg' || !m.texto) return;
+    quandoPronto(function () {
+      var raiz = camada(2147483645), c = el('div'); c.className = 'msg'; c.setAttribute('role', 'alert');
+      c.appendChild(el('b', 'Mensagem do professor'));
+      c.appendChild(el('p', String(m.texto).slice(0, 600)));
+      var ok = el('button', 'Ok'); ok.type = 'button';
+      ok.addEventListener('click', function () { raiz.host.remove(); });
+      c.appendChild(ok); raiz.appendChild(c);
+    });
+  }
   window.addEventListener('online', function () { agendar(200); });
 
   window.ServidorQuiz = {
     ativo: true, versao: 2,
+    estudante: ID ? { turma: ID.turma, nome: ID.nome } : null, // quem entrou (turma e nome escolhidos na tela do servidor)
     identificar: function () {},
     enviar: function (tipo, dados) { if (tipo) por('e|' + rnd(6), { t: 'e', tipo: String(tipo).slice(0, 40), dados: dados === undefined ? null : dados }); }
   };
 
   // ------------------------------------------------------------ início
-  sala = new SQMural.Sala(SQMural.salaPadrao(RAIZ.host + RAIZ.pathname), null, function (n) { if (n) agendar(300); });
+  sala = new SQMural.Sala(SQMural.salaPadrao(RAIZ.host + RAIZ.pathname), null, function (n) { if (n) { agendar(300); batida(); } });
   sala.ouvir('r/' + CID, receber);
+  sala.ouvir('todos', mensagem);
   var tok = (location.search.match(/[?&]t=([\w-]{6,40})/) || [])[1] || '';
   if (tok) { try { oRem.call(SS, K_ID); } catch (e) {} ID = null; }
   if (ID) { por('e|' + rnd(6), { t: 'e', tipo: 'abriu', dados: null }); quandoPronto(pilula); }
