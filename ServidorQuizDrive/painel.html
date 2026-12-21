@@ -175,12 +175,16 @@ dialog iframe{width:100%;height:calc(92vh - 70px);border:0;background:#fff}
       if (janela) janela.location = j.url; else aviso('PDF pronto: ' + j.url);
     }, function () { if (janela) janela.close(); });
   }
+  // a folha vem no formato do PDF (sem margens); na tela ela aparece como uma página de papel
+  var FOLHA_TELA = '<style>html,body{background:#e9e5dc!important}body{padding:24px 16px}.folha .perg{white-space:pre-line}'
+    + '.folha{background:#fff;max-width:820px;margin:0 auto 24px;padding:32px 40px;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.15)}'
+    + '.folha .q,.folha .caso,.folha .id,.folha .ind{margin-top:10px}</style>';
   var ATUAL = null;
   function verAndamento(bt, a, turma, nome) {
     ATUAL = { bt: bt, a: a, turma: turma, nome: nome };
     $('j-tit').textContent = nome + ' · ' + turma;
     return ocupado(bt, api({ acao: 'folha', quiz: a.quiz, turma: turma, nome: nome })).then(function (j) {
-      $('j-folha').srcdoc = j.html;
+      $('j-folha').srcdoc = j.html.replace('</head>', FOLHA_TELA + '</head>');
       $('j-hora').textContent = 'Atualizado em ' + hora(j.atualizado);
       if (!$('janela').open) $('janela').showModal();
     }).catch(function () {});
