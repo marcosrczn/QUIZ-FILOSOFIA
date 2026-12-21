@@ -129,22 +129,33 @@ dialog iframe{width:100%;height:calc(92vh - 70px);border:0;background:#fff}
     aviso('Carregando estudantes…');
     return api({ acao: 'alunos', quiz: a.quiz }).then(function (j) {
       DADOS = j; aviso('');
-      var sel = $('turma'), antes = sel.value; sel.textContent = '';
-      j.turmas.forEach(function (t) { var o = el('option', '', t.turma); o.value = t.turma; sel.appendChild(o); });
-      if (antes && j.turmas.some(function (t) { return t.turma === antes; })) sel.value = antes;
+      var sel = $('turma'), antes = sel.value, total = 0; sel.textContent = '';
+      j.turmas.forEach(function (t) { t.abriram = t.alunos.filter(function (x) { return x.situacao !== 'nao_abriu'; }).length; total += t.abriram; });
+      var todas = el('option', '', 'Todas as turmas · ' + total + (total === 1 ? ' abriu' : ' abriram')); todas.value = '*'; sel.appendChild(todas);
+      j.turmas.forEach(function (t) {
+        var o = el('option', '', t.turma + (t.abriram ? ' · ' + t.abriram + (t.abriram === 1 ? ' abriu' : ' abriram') : '')); o.value = t.turma; sel.appendChild(o);
+      });
+      sel.value = antes && (antes === '*' || j.turmas.some(function (t) { return t.turma === antes; })) ? antes : '*';
       tabela();
     }, function (e) { aviso(e.message, true); });
   }
   var ROTULO = { enviou: 'Enviou', fazendo: 'Fazendo', abriu: 'Abriu, sem respostas', nao_abriu: 'Não abriu' };
   function tabela() {
     var tb = $('tabela'), a = atual(); tb.textContent = '';
-    var t = DADOS && DADOS.turmas.filter(function (x) { return x.turma === $('turma').value; })[0];
-    if (!t) { $('resumo').textContent = ''; return; }
+    if (!DADOS) { $('resumo').textContent = ''; return; }
+    var escolha = $('turma').value, linhas = [];
+    DADOS.turmas.forEach(function (tt) {
+      if (escolha !== '*' && tt.turma !== escolha) return;
+      tt.alunos.forEach(function (al) { if (escolha !== '*' || al.situacao !== 'nao_abriu') linhas.push({ t: tt, al: al }); });
+    });
+    if (escolha === '*') linhas.sort(function (x, y) { return String(y.al.atualizado || '').localeCompare(String(x.al.atualizado || '')); });
     var cont = { enviou: 0, fazendo: 0, abriu: 0, nao_abriu: 0 };
-    t.alunos.forEach(function (al) {
+    if (!linhas.length) { var vz = el('tr'), td0 = el('td', 'resumo', 'Nenhum estudante abriu esta atividade ainda.'); td0.colSpan = 6; vz.appendChild(td0); tb.appendChild(vz); }
+    linhas.forEach(function (lin) {
+      var t = lin.t, al = lin.al;
       cont[al.situacao]++;
       var tr = el('tr');
-      tr.appendChild(el('td', '', al.nome));
+      tr.appendChild(el('td', '', escolha === '*' ? al.nome + ' · ' + t.turma : al.nome));
       tr.appendChild(el('td', 'st ' + al.situacao, ROTULO[al.situacao] + (al.envio ? ' ' + hora(al.envio) : '')));
       tr.appendChild(el('td', '', al.situacao === 'nao_abriu' ? '' : al.respondidas + (al.total ? ' de ' + al.total : '')));
       tr.appendChild(el('td', al.saidas >= 3 ? 'alerta' : '', al.situacao === 'nao_abriu' ? '' : String(al.saidas || 0)));
@@ -167,6 +178,7 @@ dialog iframe{width:100%;height:calc(92vh - 70px);border:0;background:#fff}
       td.appendChild(bl); tr.appendChild(td); tb.appendChild(tr);
     });
     $('resumo').textContent = cont.enviou + ' enviaram · ' + cont.fazendo + ' fazendo · ' + (cont.nao_abriu + cont.abriu) + ' sem respostas';
+    $('pdfTurma').disabled = escolha === '*';
   }
 
   function abrirPdf(bt, a, turma, nome) {
@@ -201,7 +213,7 @@ dialog iframe{width:100%;height:calc(92vh - 70px);border:0;background:#fff}
       $('entrar').hidden = true; $('area').hidden = false;
     }, function () {});
   });
-  $('atividades').addEventListener('change', carregarAlunos);
+  $('atividades').addEventListener('change', function () { $('turma').textContent = ''; carregarAlunos(); }); // nova atividade abre em "Todas as turmas"
   $('turma').addEventListener('change', tabela);
   $('recarregar').addEventListener('click', function () { ocupado($('recarregar'), carregarPainel(true)).catch(function () {}); });
   $('salvarPrazo').addEventListener('click', function () {
@@ -217,6 +229,7 @@ dialog iframe{width:100%;height:calc(92vh - 70px);border:0;background:#fff}
   $('pdfTurma').addEventListener('click', function () {
     var a = atual(); if (!a) return;
     var janela = window.open('', '_blank');
+    if ($('turma').value === '*') { aviso('Escolha uma turma para gerar o PDF da turma.', true); if (janela) janela.close(); return; }
     ocupado($('pdfTurma'), api({ acao: 'pdf_turma', quiz: a.quiz, turma: $('turma').value })).then(function (j) { janela.location = j.url; }, function () { janela.close(); });
   });
 
