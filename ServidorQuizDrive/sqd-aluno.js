@@ -78,18 +78,19 @@
   }
 
   // ------------------------------------------------------------ espelho do que a atividade salva
+  var tocadas = {};
   function minha(st, k) { return st === LS && String(k).indexOf('__sq') !== 0; }
   function marcar(k) { if (!chaves[k]) { chaves[k] = 1; s(K_CH, JSON.stringify(chaves)); } }
   P.setItem = function (k, v) {
     var erro = null, res;
     try { res = oSet.call(this, k, v); } catch (e) { erro = e; } // sem espaço no navegador: a resposta vai ao professor mesmo assim
-    if (minha(this, k)) { marcar(String(k)); por('s|' + quem() + '|' + k, { t: 's', k: String(k), v: String(v) }); }
+    if (minha(this, k)) { tocadas[k] = 1; marcar(String(k)); por('s|' + quem() + '|' + k, { t: 's', k: String(k), v: String(v) }); }
     if (erro) throw erro;
     return res;
   };
   P.removeItem = function (k) {
     var res = oRem.call(this, k);
-    if (minha(this, k)) por('s|' + quem() + '|' + k, { t: 's', k: String(k), v: null });
+    if (minha(this, k)) { tocadas[k] = 1; por('s|' + quem() + '|' + k, { t: 's', k: String(k), v: null }); }
     return res;
   };
   P.clear = function () {
@@ -286,10 +287,32 @@
     }
   };
 
+  // ------------------------------------------------------------ o Drive é a referência
+  // A cada abertura, busca o que o Drive guardou deste estudante e repõe o que faltar neste Chromebook
+  // (ex.: a cópia local se perdeu). Não mexe no que ainda está na fila nem no que mudou nesta página.
+  function sincronizar() {
+    post({ acao: 'estado', quiz: QUIZ, turma: ID.turma, nome: ID.nome }).then(function (m) {
+      if (!m || !m.local || !ID) return;
+      var pend = {}, pref = 's|' + quem() + '|';
+      Object.keys(fila).forEach(function (k) { if (k.indexOf(pref) === 0) pend[fila[k].k] = 1; });
+      if (pend['*']) return;
+      var mudou = false;
+      Object.keys(m.local).forEach(function (k) {
+        if (k.indexOf('__sq') === 0 || pend[k] || tocadas[k] || g(k) === m.local[k]) return;
+        if (s(k, m.local[k])) { chaves[k] = 1; mudou = true; }
+      });
+      if (!mudou) return;
+      s(K_CH, JSON.stringify(chaves));
+      var K_S = '__sqd_sinc:' + QUIZ, ult = 0;
+      try { ult = +oGet.call(SS, K_S) || 0; oSet.call(SS, K_S, String(Date.now())); } catch (e) {}
+      if (Date.now() - ult > 30000) location.replace(location.pathname); // recarrega uma vez com o que veio do Drive
+    }, function () {});
+  }
+
   // ------------------------------------------------------------ início
   var tok = (location.search.match(/[?&]t=([\w-]{6,40})/) || [])[1] || '';
   if (tok) { try { oRem.call(SS, K_ID); } catch (e) {} ID = null; }
-  if (ID) { por('e|' + rnd(6), { t: 'e', tipo: 'abriu', dados: null }); quandoPronto(pilula); }
+  if (ID) { por('e|' + rnd(6), { t: 'e', tipo: 'abriu', dados: null }); quandoPronto(pilula); sincronizar(); }
   else quandoPronto(function () { telaEntrada(tok); });
   agendar(800);
 })();
