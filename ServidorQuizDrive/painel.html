@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel do professor · ServidorQuiz Drive</title>
+<script src="sqd-config.js"></script>
+<style>
+:root{--papel:#F3EFE6;--cartao:#FFFDF8;--tinta:#1E2A26;--suave:#5C5A4E;--linha:#DED6C4;--verde:#2F6B55;--ocre:#7A6A3F;--alerta:#8A3B12}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--papel);color:var(--tinta);font:17px/1.5 "Segoe UI",Roboto,system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:28px 16px 60px}
+h1{font:700 32px/1.2 Georgia,"Times New Roman",serif;margin:0 0 4px}
+h2{font:700 22px/1.3 Georgia,"Times New Roman",serif;margin:0 0 10px}
+.sub{color:var(--suave);margin:0 0 20px}
+.cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:14px;padding:18px 20px;margin:16px 0}
+label{font-weight:600}
+input,select,button{font:inherit;padding:9px 12px;border:1.5px solid #CFC5AE;border-radius:10px;background:#fff;color:var(--tinta)}
+button{background:var(--verde);border-color:var(--verde);color:#fff;font-weight:700;cursor:pointer}
+button.sec{background:#fff;color:var(--verde)}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+#atividades{width:100%}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--linha);vertical-align:middle}
+th{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--suave)}
+td button{padding:5px 10px;font-size:14px}
+.st{font-weight:700;white-space:nowrap}
+.enviou{color:var(--verde)}.fazendo{color:var(--ocre)}.nao_abriu,.abriu{color:var(--suave)}
+.alerta{color:var(--alerta);font-weight:700}
+.resumo{color:var(--suave)}
+#msg{min-height:1.5em;font-weight:600}
+#msg.erro{color:var(--alerta)}
+.link{word-break:break-all;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Painel do professor</h1>
+  <p class="sub">Respostas guardadas no Google Drive · Marcos Cesana — Direito &amp; Filosofia</p>
+
+  <form id="entrar" class="cartao linha">
+    <label for="senha">Senha do painel</label>
+    <input id="senha" type="password" autocomplete="current-password" required>
+    <button>Entrar</button>
+  </form>
+
+  <div id="area" hidden>
+    <div class="cartao">
+      <div class="linha">
+        <label for="atividades">Atividade</label>
+        <select id="atividades"></select>
+        <button class="sec" type="button" id="recarregar">Atualizar</button>
+        <a id="drive" target="_blank" rel="noopener">Abrir a pasta no Drive</a>
+      </div>
+      <p class="link">Link da atividade: <a id="linkAt" target="_blank" rel="noopener"></a></p>
+      <div class="linha">
+        <label for="prazo">Prazo</label>
+        <input id="prazo" type="datetime-local">
+        <button type="button" id="salvarPrazo">Salvar prazo</button>
+        <button class="sec" type="button" id="ocultar"></button>
+      </div>
+    </div>
+
+    <div class="cartao">
+      <div class="linha">
+        <label for="turma">Turma</label>
+        <select id="turma"></select>
+        <button type="button" id="pdfTurma">PDF da turma</button>
+        <span class="resumo" id="resumo"></span>
+      </div>
+      <table>
+        <thead><tr><th>Estudante</th><th>Situação</th><th>Respondidas</th><th>Saídas</th><th>Alertas</th><th></th></tr></thead>
+        <tbody id="tabela"></tbody>
+      </table>
+    </div>
+  </div>
+  <p id="msg" role="status" aria-live="polite"></p>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var CHAVE = '', ATIVS = [], DADOS = null;
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function aviso(t, erro) { $('msg').textContent = t || ''; $('msg').className = erro ? 'erro' : ''; }
+  function api(o) {
+    o.chave = CHAVE;
+    return fetch(window.SQD_API, { method: 'POST', body: JSON.stringify(o) }).then(function (r) { return r.json(); })
+      .then(function (j) { if (j.erro) throw new Error(j.erro); return j; });
+  }
+  function ocupado(bt, p) {
+    bt.disabled = true; aviso('Aguarde…');
+    return p.then(function (j) { bt.disabled = false; aviso(''); return j; }, function (e) { bt.disabled = false; aviso(e.message || 'Sem conexão.', true); throw e; });
+  }
+  function hora(iso) { var m = String(iso || '').match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)/); return m ? m[3] + '/' + m[2] + ' ' + m[4] : ''; }
+  function atual() { return ATIVS.filter(function (a) { return a.quiz === $('atividades').value; })[0]; }
+
+  function carregarPainel(manter) {
+    return api({ acao: 'painel' }).then(function (j) {
+      ATIVS = j.atividades; $('drive').href = j.drive;
+      var sel = $('atividades'), antes = manter ? sel.value : '';
+      sel.textContent = '';
+      if (!ATIVS.length) { sel.appendChild(el('option', '', 'Nenhuma atividade ainda (abra uma atividade uma vez para registrá-la)')); return; }
+      ATIVS.forEach(function (a) {
+        var o = el('option', '', a.titulo + ' · ' + a.data.split('-').reverse().join('/') + (a.oculta ? ' (fora do portal)' : ''));
+        o.value = a.quiz; sel.appendChild(o);
+      });
+      if (antes) sel.value = antes;
+      return carregarAlunos();
+    });
+  }
+  function carregarAlunos() {
+    var a = atual(); if (!a) return;
+    $('linkAt').href = $('linkAt').textContent = a.url;
+    $('prazo').value = a.prazo || '';
+    $('ocultar').textContent = a.oculta ? 'Mostrar no portal' : 'Tirar do portal';
+    aviso('Carregando estudantes…');
+    return api({ acao: 'alunos', quiz: a.quiz }).then(function (j) {
+      DADOS = j; aviso('');
+      var sel = $('turma'), antes = sel.value; sel.textContent = '';
+      j.turmas.forEach(function (t) { var o = el('option', '', t.turma); o.value = t.turma; sel.appendChild(o); });
+      if (antes && j.turmas.some(function (t) { return t.turma === antes; })) sel.value = antes;
+      tabela();
+    }, function (e) { aviso(e.message, true); });
+  }
+  var ROTULO = { enviou: 'Enviou', fazendo: 'Fazendo', abriu: 'Abriu, sem respostas', nao_abriu: 'Não abriu' };
+  function tabela() {
+    var tb = $('tabela'), a = atual(); tb.textContent = '';
+    var t = DADOS && DADOS.turmas.filter(function (x) { return x.turma === $('turma').value; })[0];
+    if (!t) { $('resumo').textContent = ''; return; }
+    var cont = { enviou: 0, fazendo: 0, abriu: 0, nao_abriu: 0 };
+    t.alunos.forEach(function (al) {
+      cont[al.situacao]++;
+      var tr = el('tr');
+      tr.appendChild(el('td', '', al.nome));
+      tr.appendChild(el('td', 'st ' + al.situacao, ROTULO[al.situacao] + (al.envio ? ' ' + hora(al.envio) : '')));
+      tr.appendChild(el('td', '', al.situacao === 'nao_abriu' ? '' : al.respondidas + (al.total ? ' de ' + al.total : '')));
+      tr.appendChild(el('td', al.saidas >= 3 ? 'alerta' : '', al.situacao === 'nao_abriu' ? '' : String(al.saidas || 0)));
+      tr.appendChild(el('td', al.alertas ? 'alerta' : '', al.alertas ? al.alertas + ' questão(ões)' : ''));
+      var td = el('td');
+      if (al.situacao !== 'nao_abriu') {
+        var bp = el('button', '', 'PDF'); bp.type = 'button';
+        bp.addEventListener('click', function () {
+          var janela = window.open('', '_blank');
+          ocupado(bp, api({ acao: 'pdf_aluno', quiz: a.quiz, turma: t.turma, nome: al.nome })).then(function (j) { janela.location = j.url; }, function () { janela.close(); });
+        });
+        td.appendChild(bp); td.appendChild(document.createTextNode(' '));
+      }
+      var bl = el('button', 'sec', 'Link de atestado'); bl.type = 'button';
+      bl.addEventListener('click', function () {
+        ocupado(bl, api({ acao: 'atestado', quiz: a.quiz, turma: t.turma, nome: al.nome })).then(function (j) {
+          navigator.clipboard && navigator.clipboard.writeText(j.link).catch(function () {});
+          aviso('Link de ' + al.nome + ' copiado: ' + j.link);
+        });
+      });
+      td.appendChild(bl); tr.appendChild(td); tb.appendChild(tr);
+    });
+    $('resumo').textContent = cont.enviou + ' enviaram · ' + cont.fazendo + ' fazendo · ' + (cont.nao_abriu + cont.abriu) + ' sem respostas';
+  }
+
+  $('entrar').addEventListener('submit', function (ev) {
+    ev.preventDefault(); CHAVE = $('senha').value;
+    var bt = ev.target.querySelector('button');
+    ocupado(bt, carregarPainel()).then(function () {
+      try { sessionStorage.setItem('sqd_chave', CHAVE); } catch (e) {}
+      $('entrar').hidden = true; $('area').hidden = false;
+    }, function () {});
+  });
+  $('atividades').addEventListener('change', carregarAlunos);
+  $('turma').addEventListener('change', tabela);
+  $('recarregar').addEventListener('click', function () { ocupado($('recarregar'), carregarPainel(true)).catch(function () {}); });
+  $('salvarPrazo').addEventListener('click', function () {
+    var a = atual(); if (!a) return;
+    ocupado($('salvarPrazo'), api({ acao: 'ajustar', quiz: a.quiz, prazo: $('prazo').value })).then(function () {
+      a.prazo = $('prazo').value; aviso(a.prazo ? 'Prazo salvo.' : 'Atividade sem prazo.');
+    }).catch(function () {});
+  });
+  $('ocultar').addEventListener('click', function () {
+    var a = atual(); if (!a) return;
+    ocupado($('ocultar'), api({ acao: 'ajustar', quiz: a.quiz, oculta: !a.oculta })).then(function () { return carregarPainel(true); }).catch(function () {});
+  });
+  $('pdfTurma').addEventListener('click', function () {
+    var a = atual(); if (!a) return;
+    var janela = window.open('', '_blank');
+    ocupado($('pdfTurma'), api({ acao: 'pdf_turma', quiz: a.quiz, turma: $('turma').value })).then(function (j) { janela.location = j.url; }, function () { janela.close(); });
+  });
+
+  try { CHAVE = sessionStorage.getItem('sqd_chave') || ''; } catch (e) {}
+  if (CHAVE) carregarPainel().then(function () { $('entrar').hidden = true; $('area').hidden = false; }, function () { CHAVE = ''; aviso(''); });
+})();
+</script>
+</body>
+</html>
