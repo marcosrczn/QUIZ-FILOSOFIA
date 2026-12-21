@@ -860,6 +860,7 @@ S = carrega();
 if (S && EST){ S.nome = EST.nome; S.turma = EST.turma; }
 atualizaAlertas();
 if (S) mostra(); else telaInicio();
+if (S) abre("#tab-qz","#p-qz"); // quiz em andamento ou concluído: volta direto na aba do quiz
 })();
 </script>
 </body>
